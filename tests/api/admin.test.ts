@@ -133,13 +133,26 @@ describe('admin actions', () => {
     const real2 = await makeOrg()
     for (let i = 0; i < 3; i++) await makeOrg({ isDemo: true })
     await db()`insert into opportunities (place_id, org_id, kind, title_ru, duration_minutes, capacity, group_format) values ('temirtau', ${real1}, 'job_shadow', 'Реальный слот', 60, 2, 'group')`
-    const cookie = await loginAs('demo-pass')
+    const cookie = await loginAs('correct horse battery staple')
     const res = await resetDemo(req(`${B}/demo/reset`, { body: {}, cookie }))
     expect(res.status).toBe(200)
     expect((await res.json()).deleted.orgs).toBe(3)
     const left = await db()<{ id: string }[]>`select id from orgs order by id`
     expect(left.map((r) => r.id).sort()).toEqual([real1, real2].sort())
     const [{ n }] = await db()<{ n: number }[]>`select count(*)::int as n from opportunities`
+    expect(n).toBe(1)
+  })
+})
+
+describe('the public demo password cannot wipe other jurors\' test data', () => {
+  beforeEach(resetDb)
+
+  it('reset is team-only: the demo login gets 403 and test data stays', async () => {
+    await makeOrg({ isDemo: true })
+    const cookie = await loginAs('demo-pass')
+    const res = await resetDemo(req(`${B}/demo/reset`, { body: {}, cookie }))
+    expect(res.status).toBe(403)
+    const [{ n }] = await db()<{ n: number }[]>`select count(*)::int as n from orgs where is_demo`
     expect(n).toBe(1)
   })
 })

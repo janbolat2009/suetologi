@@ -64,7 +64,7 @@ export function LogoutButton({ errors }: { errors: Errors }) {
   )
 }
 
-export function DemoControls({ errors, locale }: { errors: Errors; locale: string }) {
+export function DemoControls({ errors, locale, canReset }: { errors: Errors; locale: string; canReset: boolean }) {
   const { call, pending, error } = useApi(errors)
   const [message, setMessage] = useState<ReactNode>(null)
   async function quick() {
@@ -85,9 +85,11 @@ export function DemoControls({ errors, locale }: { errors: Errors; locale: strin
         <Button variant="stay" onClick={quick} loading={pending}>
           Быстрое демо
         </Button>
-        <Button variant="danger" onClick={reset} loading={pending}>
-          Сбросить тестовые данные
-        </Button>
+        {canReset ? (
+          <Button variant="danger" onClick={reset} loading={pending}>
+            Сбросить тестовые данные
+          </Button>
+        ) : null}
         <a className="self-center text-sm font-semibold underline underline-offset-2" href={`/${locale}`}>
           Открыть главную
         </a>

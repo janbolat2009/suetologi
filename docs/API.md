@@ -105,7 +105,7 @@
 | `GET/POST /api/admin/opportunities` | A/D | список / `201 { id }` |
 | `PATCH /api/admin/opportunities/:id` | A/D | `200`; `403`; `404` |
 | `POST /api/admin/demo/quick` | A/D | `201 { orgId, opportunityId }` — тестовая организация с приглашением |
-| `POST /api/admin/demo/reset` | A/D | `200 { deleted }` — удаляет всё `is_demo`, настоящее не трогает |
+| `POST /api/admin/demo/reset` | A | `200 { deleted }` — удаляет всё `is_demo`, настоящее не трогает; демо-вход получает 403 |
 | `POST /api/admin/career-paths`, `DELETE /api/admin/career-paths/:id` | A/D | `201` / `204` |
 | `POST /api/admin/research/interviews`, `DELETE …/:id` | A | `201` / `204` (жюри интервью не пишет) |
 | `POST /api/admin/research/hypotheses`, `PATCH/DELETE …/:id`, `POST …/plan` | A | `201` / `200` / `204` |

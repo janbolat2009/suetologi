@@ -36,13 +36,10 @@ test('a page seen before opens without network; an unseen one shows the offline 
 
 test('a booking made without network is kept on the phone and sent when the network is back', async ({ page, context }) => {
   await juryLogin(page.request)
-  // Fresh demo invitations: earlier tests on this server may have taken the seats.
-  await page.request.post('/api/admin/demo/reset', { data: {} })
-  await page.request.post('/api/admin/demo/quick', { data: {} })
+  // A fresh demo invitation: earlier tests on this server may have taken the seats of older ones.
+  const { opportunityId } = await (await page.request.post('/api/admin/demo/quick', { data: {} })).json()
   await page.request.post('/api/sessions', { data: { lang: 'ru', gradeBand: '10', interests: ['it'], baselineContacts: 0 } })
-  await page.goto('/ru/opportunities')
-  await page.getByTestId('opp-link').first().click()
-  await expect(page).toHaveURL(/\/ru\/o\/[0-9a-f-]{36}$/)
+  await page.goto(`/ru/o/${opportunityId}`)
   await expect(page.getByRole('button', { name: 'Записаться' })).toBeVisible()
   const title = (await page.getByRole('heading', { level: 1 }).textContent())!.trim()
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('jury demo login: quick demo appears in the lists, reset removes it, real home stays honest', async ({ page }) => {
+test('jury demo login: quick demo appears in the lists, the jury cannot wipe test data, real home stays honest', async ({ page }) => {
   await page.goto('/ru/admin')
   await page.getByLabel('Пароль').fill('wrong password')
   await page.getByRole('button', { name: 'Войти' }).click()
@@ -15,11 +15,10 @@ test('jury demo login: quick demo appears in the lists, reset removes it, real h
   await expect(page.getByRole('heading', { name: 'Демо: фотостудия' })).toBeVisible()
   await expect(page.getByText('Съёмка с фотографом', { exact: false }).first()).toBeVisible()
 
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: 'Сбросить тестовые данные' }).click()
-  await expect(page.getByText(/Удалено тестовых записей: \d+/)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Демо: фотостудия' })).toHaveCount(0)
-  await expect(page.getByText('Пока ни одной.')).toBeVisible()
+  // The password is public: reset is team-only, so one juror cannot wipe another's walkthrough.
+  await expect(page.getByRole('button', { name: 'Сбросить тестовые данные' })).toHaveCount(0)
+  expect((await page.request.post('/api/admin/demo/reset', { data: {} })).status()).toBe(403)
+  await expect(page.getByRole('heading', { name: 'Демо: фотостудия' }).first()).toBeVisible()
 })
 
 test('home shows checked numbers, each with a source link', async ({ page }) => {

@@ -80,7 +80,7 @@ async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: stri
         </Link>
       </p>
       {role === 'demo' ? (
-        <Notice>Вам видны только тестовые организации и приглашения. Всё, что вы создадите, тоже будет тестовым и удалится кнопкой «Сбросить».</Notice>
+        <Notice>Вам видны только тестовые организации и приглашения. Всё, что вы создадите, тоже будет тестовым: школьники его не видят, а команда удаляет тестовые данные после проверки.</Notice>
       ) : null}
 
       {role === 'admin' ? (
@@ -91,8 +91,11 @@ async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: stri
 
       <section className="space-y-3" aria-labelledby="demo-title">
         <h2 id="demo-title" className="text-title">Демо за минуту</h2>
-        <p className="text-sm text-muted">«Быстрое демо» создаёт проверенную тестовую организацию и одно приглашение. «Сбросить» удаляет все записи с пометкой «тестовые».</p>
-        <DemoControls errors={dict.errors} locale={locale} />
+        <p className="text-sm text-muted">
+          «Быстрое демо» создаёт проверенную тестовую организацию и одно приглашение.
+          {role === 'admin' ? ' «Сбросить» удаляет все записи с пометкой «тестовые».' : null}
+        </p>
+        <DemoControls errors={dict.errors} locale={locale} canReset={role === 'admin'} />
       </section>
 
       <section className="space-y-4" aria-labelledby="orgs-title">
