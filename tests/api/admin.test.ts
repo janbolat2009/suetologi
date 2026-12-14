@@ -123,6 +123,9 @@ describe('admin actions', () => {
     expect(body.opportunityId).toBeTruthy()
     const [o] = await db()<{ is_demo: boolean; verified_status: string }[]>`select is_demo, verified_status from orgs`
     expect(o).toEqual({ is_demo: true, verified_status: 'verified' })
+    // No fixed date: the jury path in the README marks the meeting «Состоялось» right after confirming it.
+    const [opp] = await db()<{ starts_at: Date | null; status: string; is_demo: boolean }[]>`select starts_at, status::text as status, is_demo from opportunities where id = ${body.opportunityId}`
+    expect(opp).toEqual({ starts_at: null, status: 'published', is_demo: true })
   })
 
   it('reset_demo keeps real organizations and removes only test data', async () => {

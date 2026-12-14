@@ -145,6 +145,9 @@ function BookingCard({ b, locale, dict }: { b: OrgBookingRow; locale: 'kk' | 'ru
           <p className="text-sm text-muted">{dict.booking.status[b.status]}</p>
         ) : null}
         {b.status === 'confirmed' && started ? <p className="text-sm text-muted">{dict.org.completeHint}</p> : null}
+        {b.status === 'confirmed' && !started && at ? (
+          <p className="text-sm text-muted" data-testid="org-complete-after">{fill(dict.org.completeAfter, { time: formatSlotTime(at, locale) })}</p>
+        ) : null}
         <OrgBookingActions
           bookingId={b.id}
           can={{
