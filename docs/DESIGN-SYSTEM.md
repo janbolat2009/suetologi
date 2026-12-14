@@ -25,7 +25,9 @@
 | Типографика | `.text-display` `.text-title` `.text-eyebrow` | Размеры через `clamp`, длинные казахские слова переносятся |
 | Скругления | `rounded-card` 24px, `--radius-field` 16px, `rounded-full` | |
 | Тени | `shadow-card` `shadow-lift` | В режиме Lite тени выключаются |
-| Движение | `--dur-press` 90 мс, `--dur-fast` 160, `--dur-base` 220, `--dur-enter` 520; `--ease-out`, `--ease-spring` | Анимируем только `transform` и `opacity`; `prefers-reduced-motion` и Lite отключают анимации |
+| Движение | Длительности `--dur-press` 90 мс, `--dur-fast` 160, `--dur-base` 220, `--dur-enter` 480, `--dur-release` 420, шаг очереди `--stagger` 45 мс; дистанции `--rise-distance` 10px, `--slide-distance` 24px; нажатие `--press-scale` 0.97, широкие элементы `--press-scale-wide` 0.985; кривые `--ease-out`, `--ease-in-out`, пружины `--ease-spring` (с отскоком, отпускание) и `--ease-spring-soft` (без отскока, появление) | Анимируем только `transform` и `opacity`; `.pressable` — нажатие, `.rise-in` + `--i` — появление по порядку чтения; `prefers-reduced-motion` и Lite отключают анимации и нажатие |
+| Стекло | `.glass` (+ `.glass-bar` для линии под шапкой) | Только два слоя: липкая шапка и панель кнопки на «Условиях». Никогда на элементах списков. Без `backdrop-filter`, в Lite и при `prefers-reduced-transparency` — непрозрачный фон |
+| Отклик | `haptic()` из `src/lib/client/haptic.ts` | 10 мс вибрации после успешной записи и сохранения условий; молчит без Vibration API и при `prefers-reduced-motion` |
 
 ## Компоненты (`src/components/ui`)
 
