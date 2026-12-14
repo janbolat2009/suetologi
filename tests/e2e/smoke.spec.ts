@@ -22,7 +22,7 @@ test('language switch keeps the page and remembers the choice', async ({ page, c
   await expect(page).toHaveURL(/\/kk$/)
 })
 
-test('Kazakh letters render in the display font without fallback', async ({ page }) => {
+test('Kazakh letters render in the heading font without fallback', async ({ page }) => {
   await page.goto('/kk')
   await page.evaluate((text) => {
     const el = document.createElement('h2')
@@ -32,8 +32,16 @@ test('Kazakh letters render in the display font without fallback', async ({ page
     document.querySelector('main')?.prepend(el)
   }, KAZAKH_GLYPHS)
   await page.evaluate(() => document.fonts.ready)
-  const ok = await page.evaluate(() => document.fonts.check('700 32px "Unbounded Variable"', 'ӘәҒғҚқҢңӨөҰұҮүҺһІі'))
-  expect(ok).toBe(true)
+  // document.fonts.check() is true even when no face claims these letters (that hid a font without Kazakh
+  // letters here before), so check what really renders: headings use Montserrat, and its faces that cover
+  // ӘҒҚҢӨҮҺ (U+0460–052F) and ҰІ (U+0400–045F, U+04B0–04B1) are loaded.
+  const family = await page.evaluate(() => getComputedStyle(document.getElementById('glyphs')!).fontFamily)
+  expect(family.split(',')[0]).toContain('Montserrat Variable')
+  const loaded = await page.evaluate(() =>
+    [...document.fonts].filter((f) => f.status === 'loaded' && f.family.includes('Montserrat Variable')).map((f) => f.unicodeRange),
+  )
+  expect(loaded.some((r) => r.includes('U+460-52F'))).toBe(true)
+  expect(loaded.some((r) => r.includes('U+4B0-4B1'))).toBe(true)
   await page.screenshot({ path: 'test-results/kk-glyphs.png' })
 })
 

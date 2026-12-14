@@ -35,6 +35,13 @@ test('pages and API answer with security headers', async ({ page }) => {
     expect((await page.request.get(path)).headers()['referrer-policy'], path).toBe('no-referrer')
   }
   expect((await page.request.get('/ru/opportunities')).headers()['referrer-policy']).toBe('strict-origin-when-cross-origin')
+  // A page address that does not exist: 404 in the page's language, not Next's English page.
+  for (const [path, title] of [['/kk/no-such-page', 'Мұндай бет жоқ'], ['/ru/no/such/page', 'Такой страницы нет']] as const) {
+    const res = await page.goto(path)
+    expect(res?.status(), path).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await expect(page.locator('html')).toHaveAttribute('lang', path.slice(1, 3))
+  }
   // An address without a route answers in the same JSON error format.
   const nope = await page.request.get('/api/nope')
   expect(nope.status()).toBe(404)
