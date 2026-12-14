@@ -13,7 +13,7 @@ export function EmptyState({
   testId,
 }: {
   title?: string
-  children: ReactNode
+  children?: ReactNode
   action?: ReactNode
   className?: string
   testId?: string
@@ -21,7 +21,7 @@ export function EmptyState({
   return (
     <div className={cn('rise-in space-y-3 rounded-3xl border-2 border-dashed border-line px-5 py-6', className)} data-testid={testId} role="status">
       {title ? <p className="font-display text-lg font-semibold leading-snug">{title}</p> : null}
-      <div className="text-muted [&_p]:text-pretty">{children}</div>
+      {children ? <div className="text-muted [&_p]:text-pretty">{children}</div> : null}
       {action ? <div className="pt-1">{action}</div> : null}
     </div>
   )

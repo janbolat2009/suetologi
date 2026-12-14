@@ -10,6 +10,7 @@ import { idbStore } from '@/lib/offline/queue'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { TextField } from '@/components/ui/TextField'
+import { selectClass, textareaClass } from '@/components/ui/field'
 
 const parentKey = (id: string) => `tandau:parent:${id}`
 
@@ -80,7 +81,7 @@ export function BookForm({
           <select
             id="time-preference"
             aria-describedby={timePreference ? "time-preference-hint" : undefined}
-            className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2"
+            className={selectClass}
             value={timePreference}
             onChange={(event) => setTimePreference(event.target.value as TimePreference | '')}
           >
@@ -291,7 +292,7 @@ export function ComplaintForm({
           </fieldset>
           <label className="block space-y-1">
             <span className="font-semibold">{t.complaint.text}</span>
-            <textarea name="text" maxLength={1000} rows={3} className="block w-full rounded-xl border border-line bg-surface px-3 py-2" />
+            <textarea name="text" maxLength={1000} rows={3} className={textareaClass} />
             <span className="text-sm text-muted">{t.complaint.textHint}</span>
           </label>
           {error ? <Notice tone="error">{error}</Notice> : null}

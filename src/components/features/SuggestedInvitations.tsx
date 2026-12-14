@@ -20,8 +20,8 @@ export function SuggestedInvitations({ invitations, locale, dict }: {
 }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
-      {invitations.map((invitation) => (
-        <li key={invitation.id}>
+      {invitations.map((invitation, i) => (
+        <li key={invitation.id} className="rise-in" style={{ '--i': i } as React.CSSProperties}>
           <Link href={`/${locale}/o/${invitation.id}`} className="pressable block space-y-1 py-3">
             <span className="block break-words font-semibold">{invitation.title}</span>
             <span className="block text-sm text-muted">
