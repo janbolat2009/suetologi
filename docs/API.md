@@ -62,7 +62,7 @@
 | `POST /api/bookings/:id/parent-link` | `{}` | `200 { parentPath }`, старая ссылка перестаёт работать; `404` |
 | `POST /api/feedback` | школьник: `{ author: 'student', bookingId, rating: 1–5, learned?, liked?, barrier? }` | `201`; `409 not_completed \| already_sent`; `404` |
 | `POST /api/complaints` | `{ targetType: 'org'\|'opportunity'\|'mentor', targetId, reason, text? ≤1000 }`, сессия не обязательна | `201 { id }`; `404`; `429` |
-| `POST /api/survey` | закрытые ответы (`strictObject`, без свободного текста) | `201 { ok, test }` (с cookie команды/жюри — тестовый); `400`; `429` |
+| `POST /api/survey` | закрытые ответы (`strictObject`, без свободного текста) | `201 { ok, test }` (с cookie команды/жюри — тестовый); `400`; `429` после 60 ответов в час с одного адреса (класс за одним Wi-Fi) |
 
 ## Публичное чтение
 
