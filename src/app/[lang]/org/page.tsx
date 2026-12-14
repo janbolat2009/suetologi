@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { OrgBookingActions, OrgLogout, OrgTelegram, SlotStatusButton } from '@/components/org/OrgClient'
 import { botConfigured } from '@/server/telegram'
 import { OrgReinvite } from '@/components/features/FeedbackClient'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export const metadata = { robots: { index: false } }
 
@@ -61,7 +62,11 @@ async function Cabinet({ locale, dict, created }: { locale: 'kk' | 'ru'; dict: D
 
       <section className="space-y-6" aria-labelledby="org-requests">
         <h2 id="org-requests" className="text-2xl font-bold">{dict.org.requests}</h2>
-        {bookings.length === 0 ? <p className="text-muted">{dict.org.empty}</p> : null}
+        {bookings.length === 0 ? (
+          <EmptyState>
+            <p>{dict.org.empty}</p>
+          </EmptyState>
+        ) : null}
         {SECTIONS.map(({ key, statuses }) => {
           const rows = bookings.filter((b) => statuses.includes(b.status))
           if (!rows.length) return null

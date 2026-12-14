@@ -9,6 +9,7 @@ import { LinkButton } from '@/components/ui/Button'
 import { DataBadge } from '@/components/ui/DataBadge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { OrgMapLoader } from '@/components/map/OrgMapLoader'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export async function generateMetadata() {
   const dict = await getDictionary()
@@ -63,7 +64,9 @@ async function Orgs({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionary })
             ))}
           </ul>
         ) : (
-          <p className="font-medium">{m.empty}</p>
+          <EmptyState>
+            <p>{m.empty}</p>
+          </EmptyState>
         )}
       </section>
     </div>

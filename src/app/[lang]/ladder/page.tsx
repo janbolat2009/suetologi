@@ -9,6 +9,7 @@ import { pageSeesDemo } from '@/server/viewer'
 import { LinkButton } from '@/components/ui/Button'
 import { DataBadge } from '@/components/ui/DataBadge'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export async function generateMetadata() {
   const dict = await getDictionary()
@@ -54,9 +55,9 @@ async function Ladder({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionary 
             ))}
           </ul>
         ) : (
-          <p className="rounded-3xl bg-surface p-5 shadow-card" data-testid="ladder-empty">
-            {dict.ladder.empty}
-          </p>
+          <EmptyState testId="ladder-empty">
+            <p>{dict.ladder.empty}</p>
+          </EmptyState>
         )}
       </section>
       <Wages wages={wages} dict={dict} />
