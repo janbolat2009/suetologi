@@ -7,7 +7,7 @@ import ru from '@/i18n/messages/ru.json'
 import kk from '@/i18n/messages/kk.json'
 
 const render = (copy: typeof ru.errorPage) =>
-  renderToStaticMarkup(createElement(ErrorCopyProvider, { value: copy }, createElement(ErrorPage, { error: new Error('x'), retry: () => {} })))
+  renderToStaticMarkup(createElement(ErrorCopyProvider, { value: copy, children: createElement(ErrorPage, { error: new Error('x'), retry: () => {} }) }))
 
 describe('error page', () => {
   it.each([
