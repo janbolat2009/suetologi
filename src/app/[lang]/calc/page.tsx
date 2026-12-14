@@ -98,6 +98,9 @@ async function Calc({ query, locale, dict }: { query: Query; locale: 'kk' | 'ru'
           <LinkButton href={`/${locale}/ladder`} variant="secondary" size="lg">
             {c.cta.ladder}
           </LinkButton>
+          <LinkButton href={`/${locale}/tamyr`} variant="secondary" size="lg">
+            {c.cta.tamyr}
+          </LinkButton>
         </div>
       </section>
     </div>
