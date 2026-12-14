@@ -114,6 +114,34 @@ export function notifyLater(event: NotifyEvent, origin?: string): void {
   }
 }
 
+// --- Team alerts ------------------------------------------------------------------------
+
+const COMPLAINT_REASON = { unsafe: 'небезопасно', inappropriate: 'неуместное поведение или текст', fake: 'похоже на обман', other: 'другое' } as const
+const COMPLAINT_TARGET = { opportunity: 'приглашение', org: 'организация', mentor: 'наставник' } as const
+
+/**
+ * A complaint pings the team chat (TELEGRAM_TEAM_CHAT_ID, optional). Only the reason and what it is about:
+ * the complaint text may contain personal details, so it stays in the admin.
+ */
+export function complaintAlertLater(c: { reason: keyof typeof COMPLAINT_REASON; targetType: keyof typeof COMPLAINT_TARGET; targetTitle: string; hasText: boolean }): void {
+  const chatId = process.env.TELEGRAM_TEAM_CHAT_ID
+  if (!chatId || !process.env.TELEGRAM_BOT_TOKEN) return
+  const text = [
+    `${c.reason === 'unsafe' ? '⚠️ ' : ''}<b>Жалоба: ${COMPLAINT_REASON[c.reason]}</b>`,
+    `${COMPLAINT_TARGET[c.targetType]} «${escape(c.targetTitle)}»`,
+    c.hasText ? 'Есть комментарий — в админке, раздел «Жалобы».' : 'Подробности — в админке, раздел «Жалобы».',
+  ].join('\n')
+  const run = () =>
+    tg('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } }).catch((error: unknown) =>
+      console.error('telegram team alert failed:', error instanceof Error ? error.message : error),
+    )
+  try {
+    after(run)
+  } catch {
+    void run()
+  }
+}
+
 // --- Incoming updates -------------------------------------------------------------------
 
 const chat = z.object({ id: z.number().int(), type: z.string().max(32) })

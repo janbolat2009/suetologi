@@ -8,6 +8,7 @@ import { POST as newParentLink } from '@/app/api/bookings/[id]/parent-link/route
 import { GET as parentView } from '@/app/api/parent/[token]/route'
 import { POST as parentAck } from '@/app/api/parent/[token]/ack/route'
 import { POST as complain } from '@/app/api/complaints/route'
+import { listComplaints } from '@/server/repos/complaints'
 import { db } from '@/server/db'
 import { resetDb } from '../helpers/db'
 import { makeOpportunity, makeOrg } from '../helpers/factories'
@@ -149,5 +150,17 @@ describe('POST /api/complaints', () => {
     expect(ok.status).toBe(201)
     const [row] = await db()<{ action: string }[]>`select action from audit_log where action = 'complaint.create'`
     expect(row?.action).toBe('complaint.create')
+    // The answer gives back only the id, not the target's details.
+    expect(Object.keys(await ok.json())).toEqual(['id'])
+  })
+
+  it('the team sees complaints newest first, with the name of what they are about', async () => {
+    const opp = await makeOpportunity({ orgId: await makeOrg(), startsAt: future() })
+    await complain(req(`${B}/complaints`, { body: { targetType: 'opportunity', targetId: opp, reason: 'fake' } }))
+    await complain(req(`${B}/complaints`, { body: { targetType: 'opportunity', targetId: opp, reason: 'unsafe', text: 'Позвали одного' } }))
+    const rows = await listComplaints()
+    expect(rows.map((c) => c.reason)).toEqual(['unsafe', 'fake'])
+    expect(rows[0]).toMatchObject({ targetType: 'opportunity', targetId: opp, text: 'Позвали одного', isDemo: false })
+    expect(rows[0]!.targetTitle).toBeTruthy()
   })
 })

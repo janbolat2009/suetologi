@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getDictionary, getLocale, type Dictionary } from '@/i18n/dictionaries'
 import { getStaffRole, type StaffRole } from '@/server/auth'
 import { listOpportunities, listOrgs } from '@/server/repos/admin'
+import { listComplaints, type ComplaintRow } from '@/server/repos/complaints'
 import { listCareerPaths } from '@/server/repos/calc'
 import { HOME_PLACE } from '@/lib/calc/places'
 import { CareerPathDelete, CareerPathForm } from '@/components/admin/CareerPathAdmin'
@@ -66,7 +67,13 @@ const dateFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Etc/GMT-5', dateSt
 
 async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: string; dict: Dictionary }) {
   const actor = { role }
-  const [orgs, opps, paths] = await Promise.all([listOrgs(actor), listOpportunities(actor), listCareerPaths(HOME_PLACE, 'ru', { showDemo: true, demoOnly: role === 'demo' })])
+  const [orgs, opps, paths, complaints] = await Promise.all([
+    listOrgs(actor),
+    listOpportunities(actor),
+    listCareerPaths(HOME_PLACE, 'ru', { showDemo: true, demoOnly: role === 'demo' }),
+    // Complaints may be about real organizations and carry a student's words: the team only.
+    role === 'admin' ? listComplaints() : Promise.resolve([] as ComplaintRow[]),
+  ])
   const labels = { interests: dict.interests, kinds: dict.kinds }
   return (
     <div className="space-y-10">
@@ -88,6 +95,8 @@ async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: stri
           {dict.demand.reportTitle}
         </Link>
       ) : null}
+
+      {role === 'admin' ? <Complaints rows={complaints} dict={dict} /> : null}
 
       <section className="space-y-3" aria-labelledby="demo-title">
         <h2 id="demo-title" className="text-title">Демо за минуту</h2>
@@ -195,5 +204,32 @@ async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: stri
         <CareerPathForm errors={dict.errors} interests={dict.interests} industries={dict.calc.industries} />
       </section>
     </div>
+  )
+}
+
+const TARGET = { opportunity: 'Приглашение', org: 'Организация', mentor: 'Наставник' } as const
+
+/** Newest complaints first. «Небезопасно» stands out: the moderator closes the invitation or blocks the organization below. */
+function Complaints({ rows, dict }: { rows: ComplaintRow[]; dict: Dictionary }) {
+  return (
+    <section className="space-y-3" aria-labelledby="complaints-title" data-testid="admin-complaints">
+      <h2 id="complaints-title" className="text-title">Жалобы · {rows.length}</h2>
+      {rows.length === 0 ? (
+        <p className="text-muted">Жалоб нет.</p>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((c) => (
+            <li key={c.id} className={c.reason === 'unsafe' ? 'rounded-2xl border-2 border-danger p-3' : 'rounded-2xl border border-line p-3'}>
+              <p className="font-semibold">
+                {dict.complaint.reasons[c.reason]} · {TARGET[c.targetType]} «{c.targetTitle ?? 'удалено'}»{c.isDemo ? ' · тестовые данные' : ''}
+              </p>
+              <p className="text-sm text-muted">{dateFmt.format(c.createdAt)}</p>
+              {c.text ? <p className="whitespace-pre-line text-sm">{c.text}</p> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-sm text-muted">Что делать: закрыть приглашение или заблокировать организацию в списках ниже. Организация не сможет снова открыть приглашение, которое закрыл модератор.</p>
+    </section>
   )
 }
