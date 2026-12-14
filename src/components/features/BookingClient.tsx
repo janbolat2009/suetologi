@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { TIME_PREFERENCES, type TimePreference } from '@/lib/booking/time-preference'
 import { send, uuid } from '@/lib/client/send'
+import { haptic } from '@/lib/client/haptic'
 import { idbStore } from '@/lib/offline/queue'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
@@ -43,6 +44,7 @@ export function BookForm({
     const { data, error, network } = await send('/api/bookings', 'POST', body, t.errors)
     if (data?.bookingId) {
       if (data.parentPath) sessionStorage.setItem(parentKey(data.bookingId), location.origin + data.parentPath)
+      haptic()
       return router.push(`/${locale}/b/${data.bookingId}`)
     }
     // No network: keep the booking on this phone; the app shell sends it when the network is back.
@@ -53,6 +55,7 @@ export function BookForm({
         .then(() => true)
         .catch(() => false)
       if (saved) {
+        haptic()
         setQueued(true)
         setBusy(false)
         return
