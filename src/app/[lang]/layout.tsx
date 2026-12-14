@@ -7,7 +7,6 @@ import { getDictionary, getLocale } from '@/i18n/dictionaries'
 import { LangLink, LangSwitch } from '@/components/ui/LangSwitch'
 import { Logo } from '@/components/ui/Logo'
 import { AppShell } from '@/components/shell/AppShell'
-import { ErrorCopyProvider } from '@/components/shell/ErrorCopy'
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }))
@@ -50,9 +49,9 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
           </div>
         </header>
         <AppShell locale={locale} t={{ offline: dict.offline, errors: dict.errors }} />
-        <main className="mx-auto max-w-3xl px-4 pb-24 pt-6">
-          <ErrorCopyProvider value={dict.errorPage}>{children}</ErrorCopyProvider>
-        </main>
+        <main className="mx-auto max-w-3xl px-4 pb-24 pt-6">{children}</main>
+        {/* Words for the error screen, in the page's language, as plain HTML: no dictionary and no extra JS in the browser. */}
+        <template id="error-copy" data-title={dict.errorPage.title} data-lead={dict.errorPage.lead} data-retry={dict.errorPage.retry} />
         <footer className="mx-auto max-w-3xl space-y-2 px-4 pb-10 text-sm text-muted">
           <nav className="flex flex-wrap gap-x-5">
             <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/privacy`}>
