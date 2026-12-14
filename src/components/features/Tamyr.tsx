@@ -5,16 +5,15 @@ import type { Dictionary } from '@/i18n/dictionaries'
 import { fill } from '@/i18n/format'
 import { CATEGORIES, isDataCategory, normalizePicked, preparedSummary, type Category, type SideValues, type TamyrSide } from '@/lib/tamyr/analysis'
 import { STORIES } from '@/lib/tamyr/stories'
+import { answerAt, walkFeelings, type FeelingNode } from '@/lib/tamyr/feelings'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/components/ui/cn'
 
 type T = Dictionary['tamyr']
 const SIDES: TamyrSide[] = ['stay', 'go']
-const QUESTIONS = ['close', 'self', 'new', 'adult'] as const
-type Question = (typeof QUESTIONS)[number]
 
 // Choices live only on this phone (localStorage), never on the server.
-const KEYS = { picked: 'tandau:tamyr:picked', feelings: 'tandau:tamyr:feelings', fav: 'tandau:tamyr:fav' }
+const KEYS = { picked: 'tandau:tamyr:picked', feelings: 'tandau:tamyr:path', fav: 'tandau:tamyr:fav' }
 const listeners = new Set<() => void>()
 function subscribe(cb: () => void) {
   listeners.add(cb)
@@ -53,7 +52,8 @@ function useStored<V>(key: string, fallback: V): [V, (v: V) => void] {
 export function Tamyr({ t, titles, values, calcHref }: { t: T; titles: Record<TamyrSide, string>; values: Record<TamyrSide, SideValues>; calcHref: string }) {
   const [rawPicked, setPicked] = useStored<string[]>(KEYS.picked, [])
   const picked = normalizePicked(Array.isArray(rawPicked) ? rawPicked : [])
-  const [feelings, setFeelings] = useStored<Partial<Record<Question, number>>>(KEYS.feelings, {})
+  const [rawPath, setPath] = useStored<number[]>(KEYS.feelings, [])
+  const path = Array.isArray(rawPath) ? rawPath.filter((n) => Number.isInteger(n)) : []
   const [showSummary, setShowSummary] = useState(false)
   const [view, setView] = useState<'money' | 'feelings'>('money')
   const summary = preparedSummary(picked, values)
@@ -117,7 +117,7 @@ export function Tamyr({ t, titles, values, calcHref }: { t: T; titles: Record<Ta
           </a>
         </section>
       ) : (
-        <Feelings t={t} titles={titles} answers={feelings} onAnswer={(q, a) => setFeelings({ ...feelings, [q]: a })} onBack={() => open('money')} />
+        <Feelings t={t} titles={titles} path={path} onAnswer={(i, a) => setPath(answerAt(path, i, a))} onRestart={() => setPath([])} onBack={() => open('money')} />
       )}
 
       <Stories t={t} />
@@ -207,19 +207,32 @@ function Summary({ t, titles, summary }: { t: T; titles: Record<TamyrSide, strin
   )
 }
 
+/** A root drawn from the chosen answer (column 0, 1 or 2) down to the middle, where the next part grows. */
+function RootFrom({ column, tone }: { column: number; tone: 'ink' | 'line' }) {
+  const x = ((column + 0.5) / 3) * 300
+  return (
+    <svg aria-hidden viewBox="0 0 300 32" preserveAspectRatio="none" className="block h-8 w-full" data-root-from={column}>
+      <path d={`M ${x} 0 C ${x} 20, 150 12, 150 32`} fill="none" stroke={tone === 'ink' ? 'var(--muted)' : 'var(--line)'} strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  )
+}
+
 function Feelings({
   t,
   titles,
-  answers,
+  path,
   onAnswer,
+  onRestart,
   onBack,
 }: {
   t: T
   titles: Record<TamyrSide, string>
-  answers: Partial<Record<Question, number>>
-  onAnswer: (q: Question, a: number) => void
+  path: number[]
+  onAnswer: (index: number, answer: number) => void
+  onRestart: () => void
   onBack: () => void
 }) {
+  const { steps, done } = walkFeelings(path)
   return (
     <section id="tamyr-feelings" aria-labelledby="tamyr-feelings-title" className="space-y-6" data-testid="tamyr-feelings">
       <header className="space-y-2">
@@ -229,51 +242,82 @@ function Feelings({
         <p className="text-muted">{t.feelingsLead}</p>
       </header>
       <RootLabels titles={titles} />
-      {/* The answers keep growing from the same trunk: each answered question splits into two roots. */}
-      <ol className="tamyr-trunk space-y-2">
-        {QUESTIONS.map((q, qi) => {
-          const a = answers[q]
-          return (
-            <li key={q} className="pt-5">
-              <fieldset className="space-y-3">
-                <legend className="mx-auto block w-full rounded-2xl border border-line bg-bg px-3 py-2 text-center font-semibold" style={{ '--i': qi } as React.CSSProperties}>
-                  {t.questions[q].q}
-                </legend>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {t.questions[q].a.map((label, i) => (
-                    <button
-                      key={label}
-                      type="button"
-                      aria-pressed={a === i}
-                      onClick={() => onAnswer(q, i)}
-                      className={cn('pressable inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-semibold', a === i ? 'border-ink bg-ink text-bg' : 'border-line bg-surface')}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {a !== undefined && t.reflect[q][a] ? (
-                  <div className="rise-in" aria-live="polite" data-answer={q}>
-                    <p className="rounded-2xl bg-bg px-3 py-2 text-center">{t.reflect[q][a]}</p>
-                    <div className="tamyr-roots">
-                      {SIDES.map((s) => (
-                        <p key={s} className={cn('rounded-2xl p-3 text-sm', s === 'stay' ? 'bg-stay-soft' : 'bg-go-soft')} data-side={s}>
-                          <span className="sr-only">{titles[s]}: </span>
-                          {t.sides[q][s]}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </fieldset>
-            </li>
-          )
-        })}
+      {/* Each answer grows the root on from where it was given; the answer picks the next question. */}
+      <ol data-testid="tamyr-feelings-tree">
+        {steps.map((step, i) => (
+          <FeelingStepView key={`${i}-${step.node}`} t={t} titles={titles} node={step.node} answer={step.answer} first={i === 0} onAnswer={(a) => onAnswer(i, a)} />
+        ))}
       </ol>
+      {done ? (
+        <div className="rise-in space-y-3 text-center" aria-live="polite" data-testid="tamyr-path-done">
+          <p>{t.pathDone}</p>
+          <Button variant="secondary" onClick={onRestart}>
+            {t.restart}
+          </Button>
+        </div>
+      ) : null}
       <Button variant="secondary" size="lg" onClick={onBack}>
         {t.backToMoney}
       </Button>
     </section>
+  )
+}
+
+function FeelingStepView({
+  t,
+  titles,
+  node,
+  answer,
+  first,
+  onAnswer,
+}: {
+  t: T
+  titles: Record<TamyrSide, string>
+  node: FeelingNode
+  answer: number | null
+  first: boolean
+  onAnswer: (a: number) => void
+}) {
+  const q = t.questions[node]
+  return (
+    <li className="rise-in" data-node={node}>
+      {first ? null : <div aria-hidden className="mx-auto h-6 w-[3px] rounded-full bg-[var(--muted)] opacity-60" />}
+      <fieldset className="space-y-3">
+        <legend className="block w-full rounded-2xl border border-line bg-bg px-3 py-2 text-center font-semibold">{q.q}</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {q.a.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={answer === i}
+              onClick={() => onAnswer(i)}
+              className={cn(
+                // Three answers side by side at 360 px: smaller type, and long words get a hyphen instead of a raw break.
+                'pressable flex min-h-14 items-center justify-center rounded-2xl border-2 px-1.5 py-2 text-center text-[0.8125rem] font-semibold leading-tight hyphens-auto [overflow-wrap:break-word]',
+                answer === i ? 'border-ink bg-ink text-bg' : 'border-line bg-surface',
+                answer !== null && answer !== i && 'opacity-60',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {answer !== null && t.reflect[node][answer] ? (
+        <div aria-live="polite" data-answer={node}>
+          <RootFrom column={answer} tone="ink" />
+          <p className="rounded-2xl border border-line bg-bg px-3 py-2 text-center">{t.reflect[node][answer]}</p>
+          <div className="tamyr-roots">
+            {SIDES.map((s) => (
+              <p key={s} className={cn('rounded-2xl p-3 text-sm', s === 'stay' ? 'bg-stay-soft' : 'bg-go-soft')} data-side={s}>
+                <span className="sr-only">{titles[s]}: </span>
+                {t.sides[node][s]}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </li>
   )
 }
 

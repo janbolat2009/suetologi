@@ -28,9 +28,18 @@ test('Tamyr: picked categories grow equal branches on both sides; summary and fe
 
   await page.getByTestId('tamyr-feelings-button').click()
   await expect(page.getByTestId('tamyr-feelings')).toBeVisible()
+  const tree = page.getByTestId('tamyr-feelings-tree')
   await page.getByRole('button', { name: 'Очень важно' }).click()
   await expect(page.getByTestId('tamyr-feelings')).toContainText('Если остаться')
   await expect(page.getByTestId('tamyr-feelings')).toContainText('Если уехать')
+  // The answer picks the next question, and the root grows from the chosen answer's column.
+  await expect(tree.locator('[data-node="closeWho"]')).toBeVisible()
+  await expect(tree.locator('[data-root-from="0"]')).toHaveCount(1)
+  // Changing an earlier answer regrows the tree from there.
+  await page.getByRole('button', { name: 'Не очень' }).click()
+  await expect(tree.locator('[data-node="closeWho"]')).toHaveCount(0)
+  await expect(tree.locator('[data-node="self"]')).toBeVisible()
+  await expect(tree.locator('[data-root-from="2"]')).toHaveCount(1)
   await expect(page.getByTestId('tamyr-stories')).toBeVisible()
 })
 

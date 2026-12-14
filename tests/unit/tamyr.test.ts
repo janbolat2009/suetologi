@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES, normalizePicked, preparedSummary, type SideValues } from '@/lib/tamyr/analysis'
 import { STORIES } from '@/lib/tamyr/stories'
+import { answerAt, FEELING_NODES, walkFeelings } from '@/lib/tamyr/feelings'
+import ru from '@/i18n/messages/ru.json'
+import kk from '@/i18n/messages/kk.json'
 
 const empty: SideValues = { salary: null, start: null, rent: null, food: null, transport: null, costs: null, leftover: null }
 const values = {
@@ -36,5 +39,37 @@ describe('Tamyr prepared summary', () => {
 
   it('ships no stories until the team adds real ones with consent', () => {
     expect(STORIES.every((s) => s.consent === true)).toBe(true)
+  })
+})
+
+describe('Tamyr feelings tree', () => {
+  it('starts with one open question', () => {
+    expect(walkFeelings([])).toEqual({ steps: [{ node: 'close', answer: null }], done: false })
+  })
+
+  it('the answer picks the next question', () => {
+    expect(walkFeelings([0]).steps.map((s) => s.node)).toEqual(['close', 'closeWho'])
+    expect(walkFeelings([2]).steps.map((s) => s.node)).toEqual(['close', 'self'])
+  })
+
+  it('reaches a leaf and stops; invalid answers stop the walk', () => {
+    const w = walkFeelings([2, 0, 0, 0])
+    expect(w.done).toBe(true)
+    expect(w.steps.map((s) => s.node)).toEqual(['close', 'self', 'new', 'adult'])
+    expect(walkFeelings([7]).steps).toEqual([{ node: 'close', answer: null }])
+  })
+
+  it('changing an earlier answer drops what grew below it', () => {
+    expect(answerAt([0, 1, 2], 0, 2)).toEqual([2])
+  })
+
+  it('every node has a question, three answers, three reflections and both sides in kk and ru', () => {
+    for (const dict of [ru, kk]) {
+      for (const node of Object.keys(FEELING_NODES) as (keyof typeof FEELING_NODES)[]) {
+        expect(dict.tamyr.questions[node].a).toHaveLength(3)
+        expect(dict.tamyr.reflect[node]).toHaveLength(3)
+        expect(dict.tamyr.sides[node].stay && dict.tamyr.sides[node].go).toBeTruthy()
+      }
+    }
   })
 })
