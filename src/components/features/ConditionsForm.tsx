@@ -6,6 +6,7 @@ import type { Dictionary } from '@/i18n/dictionaries'
 import { fill } from '@/i18n/format'
 import { CONDITION_IDS, DEFAULT_SALARY, SALARY_STEPS, type ChosenCondition, type ConditionId, type Importance } from '@/lib/match/types'
 import { apiErrorText } from '@/lib/client/api-error'
+import { haptic } from '@/lib/client/haptic'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { cn } from '@/components/ui/cn'
@@ -62,7 +63,10 @@ export function ConditionsForm({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ conditions }),
       })
-      if (res.ok) return router.push(`/${locale}/result`)
+      if (res.ok) {
+        haptic()
+        return router.push(`/${locale}/result`)
+      }
       setError(apiErrorText(await res.json().catch(() => null), t.errors))
     } catch {
       setError(navigator.onLine ? t.errors.internal : t.errors.offline)
