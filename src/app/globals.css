@@ -301,6 +301,57 @@ html[data-lite] .glass {
   }
 }
 
+/*
+  Tamyr: a trunk down the middle; every branch grows two curved roots, stay to the left and go to the
+  right, in the two path colours at the same strength. Static lines only: nothing here animates.
+*/
+.tamyr-trunk {
+  position: relative;
+}
+.tamyr-trunk::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+.tamyr-trunk > * {
+  position: relative;
+}
+.tamyr-roots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.tamyr-roots > * {
+  position: relative;
+}
+/* From the trunk, out along the top, then down into the middle of the cell. */
+.tamyr-roots > *::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  height: 16px;
+  border-top: 3px solid;
+}
+.tamyr-roots > :first-child::before {
+  left: 50%;
+  right: -7.5px;
+  border-left: 3px solid;
+  border-top-left-radius: 16px;
+  border-color: color-mix(in srgb, var(--stay) 55%, transparent);
+}
+.tamyr-roots > :last-child::before {
+  left: -7.5px;
+  right: 50%;
+  border-right: 3px solid;
+  border-top-right-radius: 16px;
+  border-color: color-mix(in srgb, var(--go) 55%, transparent);
+}
+
 /* A path drawn through numbered steps instead of a stack of identical cards. */
 .path-steps {
   counter-reset: step;
