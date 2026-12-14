@@ -12,12 +12,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "test:race": "tsx scripts/race-check.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.3.1",
-    "@fontsource-variable/unbounded": "^5.3.1",
     "leaflet": "^1.9.4",
     "next": "16.5.1",
     "postgres": "^3.4.11",

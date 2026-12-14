@@ -43,11 +43,11 @@ async function draw(have: number, total: number, t: Lines): Promise<Blob | null>
   ctx.font = '600 44px "Montserrat Variable", sans-serif'
   ctx.fillText(t.title.toUpperCase(), 80, 140)
   ctx.fillStyle = '#1b1a2b'
-  ctx.font = '700 260px "Unbounded Variable", sans-serif'
+  ctx.font = '800 260px "Montserrat Variable", sans-serif'
   ctx.fillText(`${have}/${total}`, 70, 440)
   ctx.font = '600 56px "Montserrat Variable", sans-serif'
   wrap(ctx, t.line, size - 160).forEach((l, i) => ctx.fillText(l, 80, 560 + i * 72))
-  ctx.font = '700 46px "Unbounded Variable", sans-serif'
+  ctx.font = '800 46px "Montserrat Variable", sans-serif'
   ctx.fillStyle = '#1b1a2b'
   wrap(ctx, t.footer, size - 160).forEach((l, i) => ctx.fillText(l, 80, 930 + i * 60))
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))

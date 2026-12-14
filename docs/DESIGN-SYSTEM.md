@@ -21,7 +21,7 @@
 | Акцент | `--accent` `--accent-ink` `--accent-soft` | Один главный призыв к действию на экран |
 | Путь | `--stay` `--go` (+ `-soft`, `--on-stay`, `--on-go`) | Текст на залитой кнопке — всегда `--on-*`, не `white` (иначе в тёмной теме контраст падает) |
 | Статусы | `--warn` `--danger` (+ `--on-danger`) | `--warn` — бейдж «ТЕСТОВЫЕ ДАННЫЕ» |
-| Шрифты | `font-display` (Unbounded), `font-sans` (Montserrat) | Unbounded только для заголовков и крупных цифр |
+| Шрифты | `font-display` и `font-sans` — оба Montserrat | заголовки и крупные цифры — Montserrat 700–800; Unbounded убран: в нём нет казахских букв (решение 13) |
 | Типографика | `.text-display` `.text-title` `.text-eyebrow` | Размеры через `clamp`, длинные казахские слова переносятся |
 | Скругления | `rounded-card` 24px, `--radius-field` 16px, `rounded-full` | |
 | Тени | `shadow-card` `shadow-lift` | В режиме Lite тени выключаются |

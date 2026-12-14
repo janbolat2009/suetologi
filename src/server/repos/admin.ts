@@ -166,7 +166,7 @@ export async function quickDemo(actor: Actor): Promise<{ orgId: string; opportun
       values (${ACTIVE_PLACE}, ${org!.id}, 'job_shadow', 'Съёмка с фотографом', 'Фотографпен бірге түсірілім',
               'Поможешь на фотосессии и узнаешь, как фотограф находит заказчиков.',
               'Фотосессияға көмектесіп, фотограф тапсырыс берушіні қалай табатынын білесің.',
-              '{creative,business}', date_trunc('day', now()) + interval '2 days 5 hours', 120, 2,
+              '{creative,business}', null, 120, 2,
               'Темиртау (тестовый адрес)', 'group', true)
       returning id`
     return { orgId: org!.id, opportunityId: opp!.id }

@@ -62,7 +62,7 @@
 | `POST /api/bookings/:id/parent-link` | `{}` | `200 { parentPath }`, старая ссылка перестаёт работать; `404` |
 | `POST /api/feedback` | школьник: `{ author: 'student', bookingId, rating: 1–5, learned?, liked?, barrier? }` | `201`; `409 not_completed \| already_sent`; `404` |
 | `POST /api/complaints` | `{ targetType: 'org'\|'opportunity'\|'mentor', targetId, reason, text? ≤1000 }`, сессия не обязательна | `201 { id }`; `404`; `429` |
-| `POST /api/survey` | закрытые ответы (`strictObject`, без свободного текста) | `201 { ok, test }` (с cookie команды/жюри — тестовый); `400`; `429` |
+| `POST /api/survey` | закрытые ответы (`strictObject`, без свободного текста) | `201 { ok, test }` (с cookie команды/жюри — тестовый); `400`; `429` после 60 ответов в час с одного адреса (класс за одним Wi-Fi) |
 
 ## Публичное чтение
 
@@ -105,7 +105,7 @@
 | `GET/POST /api/admin/opportunities` | A/D | список / `201 { id }` |
 | `PATCH /api/admin/opportunities/:id` | A/D | `200`; `403`; `404` |
 | `POST /api/admin/demo/quick` | A/D | `201 { orgId, opportunityId }` — тестовая организация с приглашением |
-| `POST /api/admin/demo/reset` | A/D | `200 { deleted }` — удаляет всё `is_demo`, настоящее не трогает |
+| `POST /api/admin/demo/reset` | A | `200 { deleted }` — удаляет всё `is_demo`, настоящее не трогает; демо-вход получает 403 |
 | `POST /api/admin/career-paths`, `DELETE /api/admin/career-paths/:id` | A/D | `201` / `204` |
 | `POST /api/admin/research/interviews`, `DELETE …/:id` | A | `201` / `204` (жюри интервью не пишет) |
 | `POST /api/admin/research/hypotheses`, `PATCH/DELETE …/:id`, `POST …/plan` | A | `201` / `200` / `204` |

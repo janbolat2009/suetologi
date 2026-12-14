@@ -5,13 +5,9 @@ import kk from '../../src/i18n/messages/kk.json' with { type: 'json' }
 test('a held meeting becomes a contact: employer marks it, both sides leave feedback, the report counts it as test data', async ({ page, browser }) => {
   const team = await (await browser.newContext()).newPage()
   expect((await juryLogin(team.request)).status()).toBe(200)
-  const { orgId } = await (await team.request.post('/api/admin/demo/quick', { data: {} })).json()
-  // No fixed date ("by arrangement"): the host can mark it held right after confirming.
-  const created = await team.request.post('/api/admin/opportunities', {
-    data: { orgId, kind: 'job_shadow', titleRu: 'Демо: встреча по договорённости', durationMinutes: 60, capacity: 2, groupFormat: 'group' },
-  })
-  const { id: oppId } = await created.json()
-  expect((await team.request.patch(`/api/admin/opportunities/${oppId}`, { data: { status: 'published' } })).status()).toBe(200)
+  // Exactly the README jury path: the invitation «Быстрое демо» creates has no fixed date ("by arrangement"),
+  // so the host can mark it held right after confirming.
+  const { orgId, opportunityId: oppId } = await (await team.request.post('/api/admin/demo/quick', { data: {} })).json()
 
   // The jury walks the student path on a phone where it is signed in: a test session, which books test invitations.
   expect((await juryLogin(page.request)).status()).toBe(200)
@@ -42,7 +38,7 @@ test('a held meeting becomes a contact: employer marks it, both sides leave feed
   await expect(page.getByText('Спасибо! Отзыв сохранён.')).toBeVisible()
 
   await page.goto('/ru/me')
-  await expect(page.getByTestId('my-tries')).toContainText('Демо: встреча по договорённости')
+  await expect(page.getByTestId('my-tries')).toContainText('Съёмка с фотографом')
   await expect(page.getByTestId('my-tries')).toContainText('Отзыв оставлен')
 
   await page.goto('/ru/report')

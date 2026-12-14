@@ -95,7 +95,7 @@ describe('evidence log', () => {
     expect(md).toContain('SUS: среднее 100,0 из 100 (ответов: 1).')
   })
 
-  it('the jury tries testing mode on test data: invisible to the admin export, cleared by demo reset; cannot touch real sessions', async () => {
+  it('the jury tries testing mode on test data: invisible to the admin export, cleared by the team demo reset; cannot touch real sessions', async () => {
     const real = (await (await addSession(req(`${B}/admin/research/sessions`, { body: session, cookie: admin }))).json()).id
     const mine = (await (await addSession(req(`${B}/admin/research/sessions`, { body: { ...session, label: 'Ж1' }, cookie: demo }))).json()).id
     await addResult(req(`${B}/admin/research/sessions/${mine}/results`, { body: { taskKey: 'path', outcome: 'yes', seconds: 9 }, cookie: demo }), p({ id: mine }))
@@ -107,7 +107,8 @@ describe('evidence log', () => {
     expect(demoMd).toMatch(/^> ТЕСТОВЫЕ ДАННЫЕ/)
     expect(demoMd).toContain('Ж1')
     expect(demoMd).not.toContain('Р1')
-    await resetDemo(req(`${B}/admin/demo/reset`, { body: {}, cookie: demo }))
+    // Reset is team-only (the demo password is public): the team clears the jury's test data.
+    await resetDemo(req(`${B}/admin/demo/reset`, { body: {}, cookie: admin }))
     const [{ n }] = await db()<{ n: number }[]>`select count(*)::int as n from usability_sessions`
     expect(n).toBe(1)
   })
@@ -129,13 +130,15 @@ describe('anonymous survey', () => {
     expect(md).toContain('Меньше 30 ответов')
   })
 
-  it('a phone that answers again and again hits the limit', async () => {
+  it('a whole class behind one address can answer; the limit only stops a flood', async () => {
     const same = () => {
       const r = new NextRequest(`${B}/survey`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.9.9' }, body: JSON.stringify(survey) })
       return answerSurvey(r)
     }
     const codes = []
-    for (let i = 0; i < 6; i++) codes.push((await same()).status)
-    expect(codes).toEqual([201, 201, 201, 201, 201, 429])
+    // 60 per hour per address: one school Wi-Fi or carrier address serves a whole class.
+    for (let i = 0; i < 61; i++) codes.push((await same()).status)
+    expect(codes.slice(0, 60).every((c) => c === 201)).toBe(true)
+    expect(codes[60]).toBe(429)
   })
 })
