@@ -98,6 +98,17 @@
   }
 }
 
+/* The poster is printed on white paper: it keeps the light palette in the dark theme too (logo, accents). */
+@media (prefers-color-scheme: dark) {
+  .poster {
+    --accent: #c93f0b;
+    --ink: #1b1a2b;
+    --muted: #5f596b;
+    --line: #e6dfd3;
+    color-scheme: light;
+  }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
