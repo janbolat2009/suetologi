@@ -451,6 +451,47 @@ html[data-lite] [data-decor] {
   animation-timing-function: var(--ease-out);
 }
 
+/*
+  Page change (app/[lang]/template.tsx): the old page fades out fast, the new one rises in a little later.
+  The header keeps its place, so only the content moves. Taps during the animation reach the live page.
+*/
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(.page-out) {
+  animation: page-fade var(--dur-fast) var(--ease-out) both reverse;
+}
+::view-transition-new(.page-in) {
+  animation:
+    page-fade var(--dur-base) var(--ease-out) var(--dur-press) both,
+    page-rise var(--dur-enter) var(--ease-spring-soft) both;
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes page-rise {
+  from {
+    transform: translateY(var(--rise-distance));
+  }
+  to {
+    transform: none;
+  }
+}
+html[data-lite]::view-transition-group(*),
+html[data-lite]::view-transition-old(*),
+html[data-lite]::view-transition-new(*) {
+  animation: none !important;
+}
+
 /* Printing the poster: only the poster, on white, no page chrome. */
 @media print {
   header,
