@@ -202,8 +202,25 @@ export async function createOrgOpportunity(orgId: string, input: OrgOppCreate): 
   })
 }
 
+/**
+ * The organization closes its invitation or opens it again. It cannot re-open what the
+ * Таңдау moderator closed (for example after a complaint), nor publish a moderator's draft:
+ * the latest staff status change in audit_log wins.
+ */
 export async function setOrgOpportunityStatus(orgId: string, oppId: string, status: 'published' | 'closed'): Promise<void> {
   await requireCabinet(orgId)
-  const rows = await db()`update opportunities set status = ${status} where id = ${oppId} and org_id = ${orgId} returning id`
-  if (!rows.length) throw new HttpError(404, 'not_found')
+  await db().begin(async (tx) => {
+    const [cur] = await tx<{ status: string }[]>`
+      select status::text as status from opportunities where id = ${oppId} and org_id = ${orgId} for update`
+    if (!cur) throw new HttpError(404, 'not_found')
+    if (status === 'published' && cur.status !== 'published') {
+      if (cur.status === 'draft') throw new HttpError(409, 'invalid_transition')
+      const [staff] = await tx<{ status: string | null }[]>`
+        select meta->>'status' as status from audit_log
+        where action = 'opportunity.status' and target = ${oppId} and actor in ('admin', 'demo')
+        order by id desc limit 1`
+      if (staff?.status === 'closed') throw new HttpError(409, 'closed_by_moderator')
+    }
+    await tx`update opportunities set status = ${status} where id = ${oppId}`
+  })
 }

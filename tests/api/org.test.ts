@@ -11,6 +11,7 @@ import { PATCH as orgPatchBooking } from '@/app/api/org/bookings/[id]/route'
 import { POST as orgCreateOpp } from '@/app/api/org/opportunities/route'
 import { GET as template, PATCH as orgPatchOpp } from '@/app/api/org/opportunities/[id]/route'
 import { GET as openList } from '@/app/api/opportunities/route'
+import { PATCH as adminPatchOpp } from '@/app/api/admin/opportunities/[id]/route'
 import { orgToken, staffToken } from '@/server/auth'
 import { db } from '@/server/db'
 import { resetDb } from '../helpers/db'
@@ -191,6 +192,24 @@ describe('POST /api/org/opportunities', () => {
     const closed = await orgPatchOpp(req(`${B}/org/opportunities/${id}`, { method: 'PATCH', body: { status: 'closed' }, cookie: asOrg(org) }), ctx(id))
     expect(closed.status).toBe(200)
     expect(await list()).not.toContain(id)
+  })
+
+  it('the organization re-opens what it closed itself, but not what the moderator closed', async () => {
+    const org = await makeOrg()
+    const patch = (id: string, status: 'published' | 'closed') =>
+      orgPatchOpp(req(`${B}/org/opportunities/${id}`, { method: 'PATCH', body: { status }, cookie: asOrg(org) }), ctx(id))
+    const own = (await (await create(org, goodOpp)).json()).id
+    expect((await patch(own, 'closed')).status).toBe(200)
+    expect((await patch(own, 'published')).status).toBe(200)
+
+    const flagged = (await (await create(org, goodOpp)).json()).id
+    // The moderator closes it after a complaint.
+    expect((await adminPatchOpp(req(`${B}/admin/opportunities/${flagged}`, { method: 'PATCH', body: { status: 'closed' }, cookie: admin() }), ctx(flagged))).status).toBe(200)
+    const reopen = await patch(flagged, 'published')
+    expect(reopen.status).toBe(409)
+    expect(await reopen.json()).toEqual({ error: { code: 'closed_by_moderator', messageKey: 'errors.closed_by_moderator' } })
+    const [row] = await db()<{ status: string }[]>`select status::text as status from opportunities where id = ${flagged}`
+    expect(row!.status).toBe('closed')
   })
 
   it('only kinds agreed on the call; another organization cannot close it (404)', async () => {
