@@ -68,7 +68,7 @@
 
 | Метод и путь | Ответы |
 |---|---|
-| `GET /api/metrics` | `200 { real, demo, computedAt }` — только счётчики, реальные и тестовые отдельно |
+| `GET /api/metrics` | `200 { real, demo, computedAt }` — только счётчики, реальные и тестовые отдельно; главный показатель `shareWithContact30d` сравнивается с `baselineShareWithContact` (доли от `students`, нет данных — `null`) |
 | `GET /api/calc?away=astana\|almaty&industry=&family=1&lang=` | `200` диапазоны «остаться / уехать» с источниками, `Cache-Control: public, max-age=300`; `400` |
 
 ## Родитель

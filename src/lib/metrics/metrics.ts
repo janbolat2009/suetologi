@@ -7,6 +7,15 @@ export type MetricsInput = {
 }
 
 export type Metrics = {
+  /**
+   * The main measure, the same yardstick before and after: share of students (with a questionnaire)
+   * who had at least one held contact in the last 30 days.
+   */
+  shareWithContact30d: number | null
+  /** Before Tandau: share of students who answered "1 time" or more for the last year (self-reported, any contact). */
+  baselineShareWithContact: number | null
+  /** Students with a questionnaire (denominator of the shares). Deleted and purged sessions are gone. */
+  students: number
   /** Median of "contacts in the last year" students reported before Tandau. */
   baselineMedian: number | null
   /** Contacts the host confirmed as held ("came"). Only these count. */
@@ -41,10 +50,15 @@ export function computeMetrics(rows: MetricsInput, now: Date): Metrics {
   // Sessions live 180 days; anyone created before now could use Tandau in the window.
   const active30 = rows.sessions.filter((s) => s.createdAt.getTime() <= now.getTime()).length
   const rated = held.filter((b) => b.orgInvitedAgain !== null)
+  const students = rows.sessions.length
+  const usersWithContact30d = new Set(held30.map((b) => b.sessionId)).size
   return {
+    shareWithContact30d: students ? usersWithContact30d / students : null,
+    baselineShareWithContact: students ? rows.sessions.filter((s) => s.baselineContacts >= 1).length / students : null,
+    students,
     baselineMedian: median(rows.sessions.map((s) => s.baselineContacts)),
     contactsTotal: held.length,
-    usersWithContact30d: new Set(held30.map((b) => b.sessionId)).size,
+    usersWithContact30d,
     contactsPerUser30d: active30 ? held30.length / active30 : null,
     reinviteRate: rated.length ? rated.filter((b) => b.orgInvitedAgain).length / rated.length : null,
     openOpportunities: rows.openOpportunities,

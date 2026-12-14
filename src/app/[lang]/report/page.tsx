@@ -29,12 +29,12 @@ export default async function ReportPage() {
   )
 }
 
-const ORDER = ['contactsTotal', 'usersWithContact30d', 'contactsPerUser30d', 'reinviteRate', 'baselineMedian', 'openOpportunities'] as const
+const ORDER = ['shareWithContact30d', 'baselineShareWithContact', 'contactsTotal', 'usersWithContact30d', 'contactsPerUser30d', 'reinviteRate', 'baselineMedian', 'students', 'openOpportunities'] as const
 
 function show(key: (typeof ORDER)[number], m: Metrics, noData: string): string {
   const v = m[key]
   if (v === null) return noData
-  if (key === 'reinviteRate') return `${Math.round(v * 100)}%`
+  if (key === 'reinviteRate' || key === 'shareWithContact30d' || key === 'baselineShareWithContact') return `${Math.round(v * 100)}%`
   if (key === 'contactsPerUser30d' || key === 'baselineMedian') return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(v)
   return String(v)
 }

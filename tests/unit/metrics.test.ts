@@ -35,6 +35,28 @@ describe('computeMetrics', () => {
     expect(m.contactsTotal).toBe(0)
   })
 
+  it('before and after on one yardstick: share of students with at least one contact', () => {
+    const m = computeMetrics(
+      {
+        sessions: [session(0), session(0), session(1), session(3)],
+        bookings: [booking({ sessionId: 's1' }), booking({ sessionId: 's1' }), booking({ sessionId: 's2', completedAt: daysAgo(40) })],
+        openOpportunities: 0,
+      },
+      now,
+    )
+    expect(m.students).toBe(4)
+    expect(m.baselineShareWithContact).toBe(0.5)
+    // s1 twice in the month counts once; s2's contact is older than 30 days.
+    expect(m.shareWithContact30d).toBe(0.25)
+  })
+
+  it('no students → both shares are "no data", not 0', () => {
+    const m = computeMetrics({ sessions: [], bookings: [], openOpportunities: 0 }, now)
+    expect(m.shareWithContact30d).toBeNull()
+    expect(m.baselineShareWithContact).toBeNull()
+    expect(m.students).toBe(0)
+  })
+
   it('baseline median of [0, 0, 1, 3] is 0.5', () => {
     const m = computeMetrics({ sessions: [0, 0, 1, 3].map((n) => session(n)), bookings: [], openOpportunities: 0 }, now)
     expect(m.baselineMedian).toBe(0.5)

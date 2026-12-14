@@ -93,6 +93,6 @@ describe('GET /api/metrics', () => {
 
   it('an empty city: zeros for counts, null for rates', async () => {
     const { real } = await read()
-    expect(real).toEqual({ baselineMedian: null, contactsTotal: 0, usersWithContact30d: 0, contactsPerUser30d: null, reinviteRate: null, openOpportunities: 0 })
+    expect(real).toEqual({ shareWithContact30d: null, baselineShareWithContact: null, students: 0, baselineMedian: null, contactsTotal: 0, usersWithContact30d: 0, contactsPerUser30d: null, reinviteRate: null, openOpportunities: 0 })
   })
 })
