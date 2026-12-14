@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { LOCALE_COOKIE } from '@/i18n/config'
 
 type Props = { current: 'kk' | 'ru'; label: string }
@@ -30,5 +30,6 @@ export function LangLink({ current, label, href }: Props & { href?: string }) {
 export function LangSwitch(props: Props) {
   const pathname = usePathname() ?? `/${props.current}`
   const target = pathname.replace(/^\/(kk|ru)(?=\/|$)/, `/${otherLocale(props.current)}`)
-  return <LangLink {...props} href={target} />
+  const query = useSearchParams()?.toString()
+  return <LangLink {...props} href={query ? `${target}?${query}` : target} />
 }

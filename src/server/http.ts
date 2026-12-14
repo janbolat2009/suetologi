@@ -53,6 +53,41 @@ function logSafe(error: unknown): void {
 
 const MAX_BODY_BYTES = 16 * 1024
 
+/**
+ * The body as UTF-8 text, reading at most `limit` bytes: the stream is cancelled as soon as it
+ * passes the limit, so a chunked body or a false Content-Length cannot make the server hold more.
+ */
+async function readCapped(request: Request, limit: number): Promise<string> {
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > limit) {
+        await reader.cancel().catch(() => {})
+        throw new HttpError(413, 'body_too_large')
+      }
+      chunks.push(value)
+    }
+    const bytes = new Uint8Array(size)
+    let at = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, at)
+      at += chunk.byteLength
+    }
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch (error) {
+    if (error instanceof HttpError) throw error
+    throw new HttpError(400, 'invalid_body')
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 /** Reads and validates a JSON body. Rejects other content types and bodies over 16 KB. */
 export async function readJson<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S>> {
   // Only JSON: a plain HTML form on another site cannot send it, which blocks cross-site form posts.
@@ -61,13 +96,7 @@ export async function readJson<S extends z.ZodType>(request: Request, schema: S)
   }
   const length = Number(request.headers.get('content-length') ?? 0)
   if (length > MAX_BODY_BYTES) throw new HttpError(413, 'body_too_large')
-  let raw: string
-  try {
-    raw = await request.text()
-  } catch {
-    throw new HttpError(400, 'invalid_body')
-  }
-  if (raw.length > MAX_BODY_BYTES) throw new HttpError(413, 'body_too_large')
+  const raw = await readCapped(request, MAX_BODY_BYTES)
   let data: unknown
   try {
     data = raw ? JSON.parse(raw) : {}

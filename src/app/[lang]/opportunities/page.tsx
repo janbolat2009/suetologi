@@ -8,6 +8,7 @@ import { listOpenOpportunities } from '@/server/repos/opportunities'
 import { listStudentBookings } from '@/server/repos/bookings'
 import { getCurrentSession } from '@/server/session'
 import { pageSeesDemo } from '@/server/viewer'
+import { DemandForm } from '@/components/features/DemandForm'
 import { DataBadge } from '@/components/ui/DataBadge'
 import { Skeleton } from '@/components/ui/Skeleton'
 
@@ -28,9 +29,12 @@ export default async function OpportunitiesPage() {
       <Suspense fallback={null}>
         <MyBookings locale={locale} dict={dict} />
       </Suspense>
-      <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-        <OpenList locale={locale} dict={dict} />
-      </Suspense>
+      {/* Same height as the skeleton: the footer must not jump when the list (or "no invitations") arrives. */}
+      <div className="min-h-64">
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          <OpenList locale={locale} dict={dict} />
+        </Suspense>
+      </div>
     </div>
   )
 }
@@ -41,7 +45,7 @@ async function MyBookings({ locale, dict }: { locale: 'kk' | 'ru'; dict: Diction
   const bookings = await listStudentBookings(session.id, locale)
   if (!bookings.length) return null
   return (
-    <section aria-labelledby="mine" className="space-y-3">
+    <section aria-labelledby="mine" className="space-y-3" data-offline-private>
       <h2 id="mine" className="text-title">{dict.opps.yours}</h2>
       <ul className="space-y-2">
         {bookings.map((b) => (
@@ -60,21 +64,26 @@ async function MyBookings({ locale, dict }: { locale: 'kk' | 'ru'; dict: Diction
 async function OpenList({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionary }) {
   await connection()
   const opps = await listOpenOpportunities('temirtau', locale, { showDemo: await pageSeesDemo() })
-  if (!opps.length) return <p className="font-medium">{dict.opps.empty}</p>
+  const hasRealSeats = opps.some((opportunity) => !opportunity.isDemo && opportunity.seatsLeft > 0)
   return (
-    <ul className="divide-y divide-line border-y border-line">
-      {opps.map((o) => (
-        <li key={o.id}>
-          <Link href={`/${locale}/o/${o.id}`} className="pressable block space-y-1 py-4" data-testid="opp-link">
-            <span className="text-eyebrow text-accent">{dict.kinds[o.kind as keyof Dictionary['kinds']]}</span>
-            <span className="block font-display text-lg font-semibold leading-snug">{o.title}</span>
-            <span className="block text-sm text-muted">
-              {o.hostName} · {o.startsAt ? formatSlotTime(o.startsAt, locale) : dict.opps.noDate} · {fill(dict.opps.seatsLeft, { n: o.seatsLeft })}
-            </span>
-            {o.isDemo ? <DataBadge dict={dict} isDemo /> : null}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-6">
+      {opps.length ? (
+        <ul className="divide-y divide-line border-y border-line">
+          {opps.map((o) => (
+            <li key={o.id}>
+              <Link href={`/${locale}/o/${o.id}`} className="pressable block space-y-1 py-4" data-testid="opp-link">
+                <span className="text-eyebrow text-accent">{dict.kinds[o.kind as keyof Dictionary['kinds']]}</span>
+                <span className="block font-display text-lg font-semibold leading-snug">{o.title}</span>
+                <span className="block text-sm text-muted">
+                  {o.hostName} · {o.startsAt ? formatSlotTime(o.startsAt, locale) : dict.opps.noDate} · {fill(dict.opps.seatsLeft, { n: o.seatsLeft })}
+                </span>
+                {o.isDemo ? <DataBadge dict={dict} isDemo /> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="font-medium">{dict.opps.empty}</p>}
+      {!hasRealSeats ? <DemandForm t={{ demand: dict.demand, kinds: dict.kinds, interests: dict.interests, errors: dict.errors }} /> : null}
+    </div>
   )
 }

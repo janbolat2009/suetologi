@@ -8,6 +8,7 @@ import { fill } from '@/i18n/format'
 import { apiErrorText } from '@/lib/client/api-error'
 import { detectLite } from '@/lib/lite'
 import { flush, idbStore, OUTBOX_EVENT } from '@/lib/offline/queue'
+import { LOCALE_COOKIE } from '@/i18n/config'
 import { Notice } from '@/components/ui/Notice'
 
 type Note = { id: string; tone: 'success' | 'error'; text: string; href?: string }
@@ -24,6 +25,13 @@ export function AppShell({ locale, t }: { locale: 'kk' | 'ru'; t: Pick<Dictionar
   useEffect(() => {
     texts.current = t
   }, [t])
+
+  // The language of the page on screen is the remembered one. The switch link sets it in onClick too, but a tap
+  // before the page has hydrated (slow phone) is a plain link without it; the page that opens then sets it here.
+  useEffect(() => {
+    if (!document.cookie.split('; ').includes(`${LOCALE_COOKIE}=${locale}`))
+      document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`
+  }, [locale])
 
   useEffect(() => {
     const lite = new URLSearchParams(location.search).get('lite')
@@ -91,9 +99,11 @@ export function AppShell({ locale, t }: { locale: 'kk' | 'ru'; t: Pick<Dictionar
     }
   }, [locale])
 
-  if (!offline && notes.length === 0) return null
+  // The live region is always in the page and only its content comes and goes: a region added together with its text
+  // is often not announced by screen readers.
+  const empty = !offline && notes.length === 0
   return (
-    <div className="mx-auto max-w-3xl space-y-2 px-4 pt-3" data-testid="app-shell">
+    <div className={empty ? undefined : 'mx-auto max-w-3xl space-y-2 px-4 pt-3'} aria-live="polite" data-testid={empty ? undefined : 'app-shell'}>
       {offline ? (
         <div data-testid="offline-banner">
           <Notice tone="info" className="text-sm">

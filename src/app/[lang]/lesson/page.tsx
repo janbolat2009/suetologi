@@ -3,6 +3,8 @@ import { connection } from 'next/server'
 import { getDictionary, getLocale, type Dictionary } from '@/i18n/dictionaries'
 import { fill } from '@/i18n/format'
 import { GRADE_BANDS, type GradeBand } from '@/lib/catalog/interests'
+import { formatSlotTime } from '@/lib/format'
+import { listLessonInvitations } from '@/server/repos/opportunities'
 import { buildLesson } from '@/lib/lesson'
 import { HOME_PLACE } from '@/lib/calc/places'
 import { listTeenOrgs } from '@/server/repos/teen-orgs'
@@ -38,7 +40,9 @@ async function LessonPlan({ query, locale, dict }: { query: Promise<Record<strin
   await connection()
   const g = (await query).grade
   const grade: GradeBand = GRADE_BANDS.find((b) => b === g) ?? '9'
-  const lesson = buildLesson(grade, await listTeenOrgs(HOME_PLACE, { showDemo: await pageSeesDemo() }), dict.lesson)
+  const visibility = { showDemo: await pageSeesDemo() }
+  const [orgs, invitations] = await Promise.all([listTeenOrgs(HOME_PLACE, visibility), listLessonInvitations(locale)])
+  const lesson = buildLesson(grade, orgs, dict.lesson, invitations.length > 0)
   const t = dict.lesson
   return (
     <div className="space-y-6">
@@ -70,7 +74,23 @@ async function LessonPlan({ query, locale, dict }: { query: Promise<Record<strin
                   <p className="text-sm text-muted">{t.orgsNote}</p>
                 </>
               ) : null}
-              {b.kind === 'book' ? (
+              {b.kind === 'book' && invitations.length ? (
+                <ul className="space-y-3" data-testid="lesson-invitations">
+                  {invitations.map((invitation) => (
+                    <li key={invitation.id} className="space-y-1">
+                      <p className="font-semibold">{invitation.title}</p>
+                      <p className="text-sm">
+                        {invitation.hostName} · {invitation.startsAt ? formatSlotTime(invitation.startsAt, locale) : dict.opps.noDate}
+                        {' · '}{fill(dict.opps.seatsLeft, { n: invitation.seatsLeft })}
+                        {' · '}{fill(dict.org.form.ageOption, { n: invitation.minAge })}
+                      </p>
+                      <LinkButton href={`/${locale}/poster?o=${invitation.id}`} variant="secondary" className="print:hidden">
+                        {t.posterLink}
+                      </LinkButton>
+                    </li>
+                  ))}
+                </ul>
+              ) : b.kind === 'book' && lesson.hasInvites ? (
                 <LinkButton href={`/${locale}/poster`} variant="secondary" className="print:hidden">
                   {t.posterLink}
                 </LinkButton>

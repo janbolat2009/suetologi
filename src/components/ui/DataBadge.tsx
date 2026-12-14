@@ -29,7 +29,7 @@ export function DataBadge({ dict, isDemo, asOf, geoLevel, source, className }: P
       {geoLevel ? <span className="text-muted">{dict.badge.geo[geoLevel]}</span> : null}
       {source ? (
         source.url ? (
-          <a className="text-muted underline underline-offset-2" href={source.url} target="_blank" rel="noopener noreferrer">
+          <a className="inline-flex min-h-11 items-center text-muted underline underline-offset-2" href={source.url} target="_blank" rel="noopener noreferrer">
             {dict.badge.source}: {source.name}
           </a>
         ) : (

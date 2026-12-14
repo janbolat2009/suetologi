@@ -15,7 +15,11 @@ async function main() {
   const mode = process.argv.includes('start') ? 'start' : 'dev'
   const memory = process.argv.includes('--memory')
   const firstRun = memory || !existsSync('.pglite')
-  const local = await startLocalDb(Number(process.env.LOCAL_DB_PORT ?? 54329), memory ? undefined : './.pglite')
+  const local = await startLocalDb(
+    Number(process.env.LOCAL_DB_PORT ?? 54329),
+    memory ? undefined : './.pglite',
+    memory ? Number(process.env.LOCAL_DB_MAX_CONNECTIONS ?? 1) : 1,
+  )
   const sql = postgres(local.url, { max: 1, prepare: false, onnotice: () => {} })
   await migrate(sql, (line) => console.log(`[db] ${line}`))
   if (firstRun) {

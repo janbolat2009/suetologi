@@ -51,24 +51,24 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
         <AppShell locale={locale} t={{ offline: dict.offline, errors: dict.errors }} />
         <main className="mx-auto max-w-3xl px-4 pb-24 pt-6">{children}</main>
         <footer className="mx-auto max-w-3xl space-y-2 px-4 pb-10 text-sm text-muted">
-          <nav className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link className="underline underline-offset-2" href={`/${locale}/privacy`}>
+          <nav className="flex flex-wrap gap-x-5">
+            <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/privacy`}>
               {dict.footer.privacy}
             </Link>
-            <Link className="underline underline-offset-2" href={`/${locale}/rules`}>
+            <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/rules`}>
               {dict.footer.rules}
             </Link>
-            <Link className="underline underline-offset-2" href={`/${locale}/report`}>
+            <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/report`}>
               {dict.footer.report}
             </Link>
-            <Link className="underline underline-offset-2" href={`/${locale}/me`}>
+            <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/me`}>
               {dict.footer.me}
             </Link>
-            <Link className="underline underline-offset-2" href={`/${locale}/survey`}>
+            <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/survey`}>
               {dict.footer.survey}
             </Link>
             {(['calc', 'ladder', 'opportunities/map', 'lesson'] as const).map((path) => (
-              <Link key={path} className="underline underline-offset-2" href={`/${locale}/${path}`}>
+              <Link key={path} className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" href={`/${locale}/${path}`}>
                 {dict.footer[path === 'opportunities/map' ? 'map' : path]}
               </Link>
             ))}

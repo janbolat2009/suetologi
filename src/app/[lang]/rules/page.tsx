@@ -19,10 +19,10 @@ export default async function RulesPage() {
       </header>
       <InfoBlocks blocks={r.blocks} />
       <nav className="flex flex-col gap-3">
-        <Link className="font-semibold underline underline-offset-2" href={`/${locale}/org/safety`}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" href={`/${locale}/org/safety`}>
           {r.safetyLink}
         </Link>
-        <Link className="font-semibold underline underline-offset-2" href={`/${locale}/privacy`}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" href={`/${locale}/privacy`}>
           {r.privacyLink}
         </Link>
       </nav>

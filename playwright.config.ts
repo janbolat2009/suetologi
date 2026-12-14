@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx tsx scripts/dev-local.ts start --memory`,
-    env: { PORT: String(PORT), LOCAL_DB_PORT: '54331', DEMO_PASSWORD: 'e2e-demo-pass' },
+    env: { PORT: String(PORT), LOCAL_DB_PORT: '54331', LOCAL_DB_MAX_CONNECTIONS: '2', DEMO_PASSWORD: 'e2e-demo-pass', TRUST_PROXY_HEADERS: '1' },
     url: `http://localhost:${PORT}/ru`,
     timeout: 120_000,
     reuseExistingServer: false,

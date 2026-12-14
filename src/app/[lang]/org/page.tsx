@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { getDictionary, getLocale, type Dictionary } from '@/i18n/dictionaries'
 import { fill } from '@/i18n/format'
 import { formatSlotTime } from '@/lib/format'
+import { canConfirmOriginalTime } from '@/lib/booking/time-preference'
 import { nextStatus, type BookingStatus } from '@/lib/booking/state'
 import { getOrgId } from '@/server/auth'
 import { getOrgCabinet, listOrgBookings, listOrgOpportunities, type OrgBookingRow } from '@/server/repos/org'
@@ -103,7 +104,12 @@ async function Cabinet({ locale, dict, created }: { locale: 'kk' | 'ru'; dict: D
                 </p>
                 {s.isDemo ? <DataBadge dict={dict} isDemo /> : null}
               </div>
-              {s.status !== 'draft' ? <SlotStatusButton id={s.id} status={s.status} t={t} /> : null}
+              <div className="flex flex-wrap gap-2">
+                {s.repeatable && (!org.safeFormats.length || org.safeFormats.includes(s.kind)) ? (
+                  <LinkButton href={`/${locale}/org/new?repeat=${s.id}`} variant="secondary">{dict.org.repeatSlot}</LinkButton>
+                ) : null}
+                {s.status !== 'draft' ? <SlotStatusButton id={s.id} status={s.status} t={t} /> : null}
+              </div>
             </li>
           ))}
         </ul>
@@ -124,6 +130,7 @@ function BookingCard({ b, locale, dict }: { b: OrgBookingRow; locale: 'kk' | 'ru
           {b.isDemo ? <DataBadge dict={dict} isDemo /> : null}
         </div>
         <p>{who}</p>
+        {b.status === 'requested' && b.timePreference ? <p>{dict.org.timePreference[b.timePreference]}</p> : null}
         {at ? <p className="text-sm">{fill(dict.org.meetingAt, { time: formatSlotTime(at, locale) })}</p> : null}
         <p className={b.parentAcked ? 'text-sm font-semibold text-stay' : 'text-sm text-muted'} data-testid="org-parent">
           {b.parentAcked ? dict.org.parentYes : dict.org.parentNo}
@@ -141,7 +148,7 @@ function BookingCard({ b, locale, dict }: { b: OrgBookingRow; locale: 'kk' | 'ru
         <OrgBookingActions
           bookingId={b.id}
           can={{
-            confirm: nextStatus(b.status, 'confirm', 'org') !== null,
+            confirm: nextStatus(b.status, 'confirm', 'org') !== null && canConfirmOriginalTime(b.timePreference),
             decline: nextStatus(b.status, 'decline', 'org') !== null,
             propose: nextStatus(b.status, 'propose_time', 'org') !== null,
             complete: nextStatus(b.status, 'complete', 'org') !== null && started,

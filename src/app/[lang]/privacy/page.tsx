@@ -19,15 +19,16 @@ export default async function PrivacyPage() {
         <p className="text-sm text-muted">{p.updated}</p>
       </header>
       <InfoBlocks blocks={p.blocks} />
+      <p>{p.demand}</p>
       <section className="space-y-2 border-l-4 border-stay pl-4">
         <h2 className="text-xl font-bold">{p.parentsTitle}</h2>
         <p>{p.parents}</p>
       </section>
       <nav className="flex flex-col gap-3">
-        <Link className="font-semibold underline underline-offset-2" href={`/${locale}/me`}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" href={`/${locale}/me`}>
           {p.meLink}
         </Link>
-        <Link className="font-semibold underline underline-offset-2" href={`/${locale}/rules`}>
+        <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2" href={`/${locale}/rules`}>
           {p.rulesLink}
         </Link>
       </nav>

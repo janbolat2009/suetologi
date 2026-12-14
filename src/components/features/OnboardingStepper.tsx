@@ -26,7 +26,7 @@ function transition(update: () => void) {
   document.startViewTransition(() => flushSync(update))
 }
 
-export function OnboardingStepper({ locale, t }: { locale: 'kk' | 'ru'; t: Strings }) {
+export function OnboardingStepper({ locale, t, continueHref }: { locale: 'kk' | 'ru'; t: Strings; continueHref: string }) {
   const [step, setStep] = useState(1)
   const [grade, setGrade] = useState<(typeof GRADE_BANDS)[number] | null>(null)
   const [interests, setInterests] = useState<Interest[]>([])
@@ -106,7 +106,7 @@ export function OnboardingStepper({ locale, t }: { locale: 'kk' | 'ru'; t: Strin
           </p>
         </Pass>
         <p className="text-muted">{t.code.text}</p>
-        <LinkButton href={`/${locale}/conditions`} size="lg" className="w-full sm:w-auto">
+        <LinkButton href={continueHref} size="lg" className="w-full sm:w-auto">
           {t.code.continue}
         </LinkButton>
       </div>

@@ -4,7 +4,7 @@
  * - Anything else without network: the offline page in the right language.
  * - Personal pages (booking, parent card, cabinets, admin) and the API are never stored here.
  */
-const VERSION = 'tandau-v1'
+const VERSION = 'tandau-v2'
 const SHELL = `${VERSION}-shell`
 const PAGES = `${VERSION}-pages`
 const STATIC = `${VERSION}-static`
@@ -82,7 +82,19 @@ async function page(event, req, url) {
   if (keep)
     event.waitUntil(
       network
-        .then(() => copy && caches.open(PAGES).then((c) => c.put(url.pathname + url.search, copy)))
+        .then(async () => {
+          if (!copy) return
+          const cache = await caches.open(PAGES)
+          const html = await copy.clone().text()
+          // This catalog can contain personal booking links. Never store them offline.
+          if (html.includes('data-offline-private')) {
+            for (const key of await cache.keys()) {
+              if (new URL(key.url).pathname === url.pathname) await cache.delete(key)
+            }
+            return
+          }
+          await cache.put(url.pathname + url.search, copy)
+        })
         .catch(() => null),
     )
   const saved = keep ? await savedCopy(url) : undefined

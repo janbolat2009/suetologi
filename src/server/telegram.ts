@@ -58,7 +58,7 @@ const HEADLINE = {
 } as const
 
 /** Text of a notification. Only what the host sees in the cabinet anyway, minus the answer text. */
-export function noticeText(event: NotifyEvent['type'], n: Pick<BookingNotice, 'lang' | 'title' | 'nickname' | 'gradeBand' | 'at' | 'parentAcked'>): string {
+export function noticeText(event: NotifyEvent['type'], n: Pick<BookingNotice, 'lang' | 'title' | 'nickname' | 'gradeBand' | 'at' | 'parentAcked'> & Partial<Pick<BookingNotice, 'timePreference'>>): string {
   const d = DICT[n.lang]
   const who = n.nickname ? fill(d.org.studentNick, { nickname: n.nickname, grade: n.gradeBand }) : fill(d.org.student, { grade: n.gradeBand })
   const lines = [
@@ -66,7 +66,10 @@ export function noticeText(event: NotifyEvent['type'], n: Pick<BookingNotice, 'l
     escape(who),
     n.at ? fill(d.bot.when, { time: formatSlotTime(n.at, n.lang) }) : d.bot.byArrangement,
   ]
-  if (event === 'booking_created') lines.push(n.parentAcked ? d.org.parentYes : d.org.parentNo, d.bot.answerInCabinet)
+  if (event === 'booking_created') {
+    if (n.timePreference) lines.push(d.org.timePreference[n.timePreference], d.errors.time_proposal_required)
+    lines.push(n.parentAcked ? d.org.parentYes : d.org.parentNo, d.bot.answerInCabinet)
+  }
   return lines.join('\n')
 }
 
@@ -84,7 +87,7 @@ export async function notify(event: NotifyEvent, origin?: string): Promise<{ sen
   const rows: { text: string; callback_data?: string; url?: string }[][] = []
   if (event.type === 'booking_created' && n.status === 'requested') {
     rows.push([
-      { text: d.org.confirm, callback_data: `bk:confirm:${n.bookingId}` },
+      ...(n.timePreference ? [] : [{ text: d.org.confirm, callback_data: `bk:confirm:${n.bookingId}` }]),
       { text: d.org.decline, callback_data: `bk:decline:${n.bookingId}` },
     ])
   }

@@ -30,6 +30,11 @@ test('pages and API answer with security headers', async ({ page }) => {
     expect(h['permissions-policy'], path).toContain('geolocation=()')
     expect(h['permissions-policy'], path).toContain('camera=()')
   }
+  // Personal pages and token links send no Referer at all, even within the site.
+  for (const path of ['/ru/admin', '/kk/p/not-a-real-token', '/ru/org/login/not-a-real-token', '/ru/me', '/kk/b/00000000-0000-4000-8000-000000000000']) {
+    expect((await page.request.get(path)).headers()['referrer-policy'], path).toBe('no-referrer')
+  }
+  expect((await page.request.get('/ru/opportunities')).headers()['referrer-policy']).toBe('strict-origin-when-cross-origin')
   // An address without a route answers in the same JSON error format.
   const nope = await page.request.get('/api/nope')
   expect(nope.status()).toBe(404)

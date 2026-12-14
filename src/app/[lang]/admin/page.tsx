@@ -43,7 +43,16 @@ async function AdminGate({ locale, dict }: { locale: string; dict: Dictionary })
     return (
       <section className="space-y-4">
         <p className="text-muted">
-          Вход для команды и жюри. Пароль для жюри указан в README: с ним видны и меняются только тестовые данные.
+          Вход для команды и жюри. Пароль для жюри указан в разделе{' '}
+          <a
+            className="font-semibold underline underline-offset-2"
+            href="https://github.com/janbolat2009/suetologi#путь-жюри"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            «Путь жюри» в README
+          </a>
+          : с ним видны и меняются только тестовые данные.
         </p>
         <StaffLogin errors={dict.errors} />
       </section>
@@ -72,6 +81,12 @@ async function Dashboard({ role, locale, dict }: { role: StaffRole; locale: stri
       </p>
       {role === 'demo' ? (
         <Notice>Вам видны только тестовые организации и приглашения. Всё, что вы создадите, тоже будет тестовым и удалится кнопкой «Сбросить».</Notice>
+      ) : null}
+
+      {role === 'admin' ? (
+        <Link className="font-semibold underline underline-offset-2" href={`/${locale}/admin/demand`}>
+          {dict.demand.reportTitle}
+        </Link>
       ) : null}
 
       <section className="space-y-3" aria-labelledby="demo-title">

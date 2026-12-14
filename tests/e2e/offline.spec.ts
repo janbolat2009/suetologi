@@ -70,3 +70,49 @@ test('Lite mode turns off decorations; the poster has a QR code', async ({ page 
   await expect(page.getByTestId('poster')).toContainText('/kk')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+test('the offline cache never stores the private booking list on the public catalog', async ({ page }) => {
+  expect((await juryLogin(page.request)).status()).toBe(200)
+  const quick = await page.request.post('/api/admin/demo/quick', { data: {} })
+  expect(quick.status()).toBe(201)
+  const { opportunityId } = await quick.json()
+  expect((await page.request.post('/api/sessions', { data: { lang: 'ru', gradeBand: '10', interests: ['creative'], baselineContacts: 0 } })).status()).toBe(201)
+  const booked = await page.request.post('/api/bookings', { data: { opportunityId, idempotencyKey: crypto.randomUUID() } })
+  expect(booked.status()).toBe(201)
+  const { bookingId } = await booked.json()
+  await page.goto('/ru')
+  await waitForWorker(page)
+  await page.goto('/ru/opportunities')
+  await expect(page.locator(`main a[href="/ru/b/${bookingId}"]`)).toBeVisible()
+  await expect.poll(async () => page.evaluate(async () => {
+    const keys = await caches.keys()
+    for (const key of keys.filter((name) => name.endsWith('-pages'))) {
+      const cache = await caches.open(key)
+      if (await cache.match('/ru/opportunities', { ignoreSearch: true, ignoreVary: true })) return true
+    }
+    return false
+  })).toBe(false)
+  // Give the streamed background cache write time to finish before checking contents.
+  await page.waitForTimeout(1000)
+  const cachedPrivate = await page.evaluate(async (id) => {
+    for (const key of await caches.keys()) {
+      const cache = await caches.open(key)
+      for (const request of await cache.keys()) {
+        if (new URL(request.url).pathname === '/ru/opportunities') {
+          const response = await cache.match(request)
+          if (response && (await response.text()).includes(id)) return true
+        }
+      }
+    }
+    return false
+  }, bookingId)
+  expect(cachedPrivate).toBe(false)
+})
+
+test('sensitive pages receive browser security headers', async ({ request }) => {
+  const response = await request.get('/ru/admin')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['x-frame-options']).toBe('DENY')
+  expect(response.headers()['x-content-type-options']).toBe('nosniff')
+  expect(response.headers()['referrer-policy']).toBe('no-referrer')
+})

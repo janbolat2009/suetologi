@@ -25,6 +25,12 @@ const VERCEL_TOOLBAR: Record<string, string[]> = {
   'font-src': ['https://vercel.live', 'https://assets.vercel.com'],
 }
 
+/**
+ * Pages that show one person's data or carry a token in the path. They send no Referer at all.
+ * Elsewhere strict-origin-when-cross-origin stays: map tiles get this site's origin as Referer.
+ */
+export const PRIVATE_PAGES = ['admin', 'org', 'p', 'b', 'me', 'path', 'result', 'restore'] as const
+
 type Mode = { dev?: boolean; preview?: boolean }
 
 export function contentSecurityPolicy({ dev = false, preview = false }: Mode = {}): string {

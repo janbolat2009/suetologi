@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { getDictionary, getLocale } from '@/i18n/dictionaries'
+import { opportunityId } from '@/lib/validation/opportunity'
 import { getCurrentSession } from '@/server/session'
 import { LinkButton } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -16,7 +17,7 @@ export default async function StartPage({ searchParams }: PageProps<'/[lang]/sta
   return (
     <div className="space-y-8">
       <Suspense fallback={<Skeleton className="h-80 w-full" />}>
-        <StartGate locale={locale} dict={dict} again={searchParams.then((p) => p.again === '1')} />
+        <StartGate locale={locale} dict={dict} query={searchParams} />
       </Suspense>
     </div>
   )
@@ -26,23 +27,27 @@ export default async function StartPage({ searchParams }: PageProps<'/[lang]/sta
 async function StartGate({
   locale,
   dict,
-  again,
+  query,
 }: {
   locale: 'kk' | 'ru'
   dict: Awaited<ReturnType<typeof getDictionary>>
-  again: Promise<boolean>
+  query: PageProps<'/[lang]/start'>['searchParams']
 }) {
-  const [session, restart] = await Promise.all([getCurrentSession(), again])
+  const [session, params] = await Promise.all([getCurrentSession(), query])
+  const restart = params.again === '1'
+  const invitation = opportunityId(params.opportunity)
+  const continueHref = invitation ? `/${locale}/o/${invitation}` : `/${locale}/conditions`
+  const restartHref = `/${locale}/start?again=1${invitation ? `&opportunity=${invitation}` : ''}`
   if (session && !restart) {
     return (
       <section className="space-y-5">
         <h1 className="text-display">{dict.onboarding.existing.title}</h1>
         <p className="text-lg text-muted">{dict.onboarding.existing.text}</p>
         <div className="flex flex-wrap gap-3">
-          <LinkButton href={`/${locale}/conditions`} size="lg">
+          <LinkButton href={continueHref} size="lg">
             {dict.onboarding.existing.continue}
           </LinkButton>
-          <LinkButton href={`/${locale}/start?again=1`} variant="ghost" size="lg">
+          <LinkButton href={restartHref} variant="ghost" size="lg">
             {dict.onboarding.existing.restart}
           </LinkButton>
         </div>
@@ -50,5 +55,5 @@ async function StartGate({
     )
   }
   const t = { onboarding: dict.onboarding, interests: dict.interests, code: dict.code, common: dict.common, errors: dict.errors }
-  return <OnboardingStepper locale={locale} t={t} />
+  return <OnboardingStepper locale={locale} t={t} continueHref={continueHref} />
 }

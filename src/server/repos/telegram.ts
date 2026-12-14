@@ -1,4 +1,5 @@
 import 'server-only'
+import type { TimePreference } from '@/lib/booking/time-preference'
 import { db } from '@/server/db'
 import { hashSecret, randomToken } from '@/server/crypto'
 
@@ -62,6 +63,7 @@ export type BookingNotice = {
   nickname: string | null
   gradeBand: string
   at: Date | null
+  timePreference: TimePreference | null
   parentAcked: boolean
   status: string
 }
@@ -71,7 +73,8 @@ export async function bookingNotice(bookingId: string): Promise<BookingNotice | 
   const [row] = await db()<BookingNotice[]>`
     select b.id as "bookingId", g.id as "orgId", g.telegram_chat_id::float8 as "chatId", coalesce(g.telegram_lang, 'ru') as lang,
            case when g.telegram_lang = 'kk' then coalesce(o.title_kk, o.title_ru) else o.title_ru end as title,
-           b.nickname, s.grade_band as "gradeBand", coalesce(b.proposed_at, o.starts_at) as at,
+           b.nickname, s.grade_band as "gradeBand", coalesce(b.proposed_at, case when b.time_preference is null then o.starts_at end) as at,
+           b.time_preference as "timePreference",
            b.parent_ack_at is not null as "parentAcked", b.status::text as status
     from bookings b
     join opportunities o on o.id = b.opportunity_id

@@ -9,7 +9,7 @@ import { GET as listOrgs } from '@/app/api/admin/orgs/route'
 import { POST as orgLogin } from '@/app/api/org/login/route'
 import { PATCH as orgPatchBooking } from '@/app/api/org/bookings/[id]/route'
 import { POST as orgCreateOpp } from '@/app/api/org/opportunities/route'
-import { PATCH as orgPatchOpp } from '@/app/api/org/opportunities/[id]/route'
+import { GET as template, PATCH as orgPatchOpp } from '@/app/api/org/opportunities/[id]/route'
 import { GET as openList } from '@/app/api/opportunities/route'
 import { orgToken, staffToken } from '@/server/auth'
 import { db } from '@/server/db'
@@ -213,3 +213,77 @@ describe('POST /api/org/opportunities', () => {
   })
 })
 
+
+describe('repeat an opportunity', () => {
+  beforeEach(resetDb)
+
+  it('copies only a past invitation of the signed-in host and leaves scheduling out of the template', async () => {
+    const host = await makeOrg()
+    const old = await makeOpportunity({ orgId: host, startsAt: inDays(-2), tags: ['it'], titleKk: 'Тест атауы' })
+    const future = await makeOpportunity({ orgId: host, startsAt: inDays(2) })
+    const other = await makeOrg()
+    const load = (id: string, orgId: string) => template(req(`${B}/org/opportunities/${id}`, { method: 'GET', cookie: asOrg(orgId) }), ctx(id))
+    expect((await load(old, other)).status).toBe(404)
+    expect((await load(future, host)).status).toBe(404)
+    const copy = await load(old, host)
+    expect(copy.status).toBe(200)
+    const body = (await copy.json()).template
+    expect(body).toMatchObject({ titleKk: 'Тест атауы', tags: ['it'] })
+    expect(body).not.toHaveProperty('startsAt')
+    expect(body).not.toHaveProperty('capacity')
+    const proposal = { ...goodOpp, ...body, publicationId: randomUUID() }
+    const publish = () => orgCreateOpp(req(`${B}/org/opportunities`, { body: proposal, cookie: asOrg(host) }))
+    const first = await publish()
+    expect(first.status).toBe(201)
+    const { id } = await first.json()
+    expect(id).not.toBe(old)
+    expect((await (await publish()).json()).id).toBe(id)
+    expect(await db()`select id from opportunities where org_id = ${host}`).toHaveLength(3)
+  })
+})
+
+describe('student requests another time', () => {
+  beforeEach(resetDb)
+
+  it('accepts only a preset period and requires the host to send a future proposal', async () => {
+    const org = await makeOrg()
+    const cookie = await student()
+    const opportunityId = await makeOpportunity({ orgId: org, startsAt: inDays(1) })
+    const idempotencyKey = randomUUID()
+    const submit = (timePreference: string) => book(req(`${B}/bookings`, { body: { opportunityId, idempotencyKey, timePreference }, cookie }))
+    expect((await submit('personal availability')).status).toBe(400)
+    const first = await submit('after_school')
+    expect(first.status).toBe(201)
+    const { bookingId } = await first.json()
+    expect(await (await submit('weekend')).json()).toMatchObject({ bookingId, parentPath: null })
+    const booking = async () => (await (await getBooking(req(`${B}/bookings/${bookingId}`, { method: 'GET', cookie }), ctx(bookingId))).json()).booking
+    expect(await booking()).toMatchObject({ timePreference: 'after_school', startsAt: null, status: 'requested' })
+    const rejected = await orgAction(org, bookingId, { action: 'confirm' })
+    expect(rejected.status).toBe(409)
+    expect((await rejected.json()).error.code).toBe('time_proposal_required')
+    const proposedAt = inDays(4).toISOString()
+    expect((await orgAction(org, bookingId, { action: 'propose_time', proposedAt })).status).toBe(200)
+    const accepted = await studentPatch(req(`${B}/bookings/${bookingId}`, { method: 'PATCH', body: { action: 'accept_time' }, cookie }), ctx(bookingId))
+    expect(accepted.status).toBe(200)
+    expect(await booking()).toMatchObject({ status: 'confirmed', startsAt: proposedAt })
+  })
+})
+
+describe('short task with a group review', () => {
+  beforeEach(resetDb)
+
+  it('requires a task, a scheduled group and at least two seats, then shows the format in the catalog', async () => {
+    const host = await makeOrg()
+    const create = (extra: object) => orgCreateOpp(req(`${B}/org/opportunities`, {
+      body: { ...goodOpp, kind: 'micro_task', groupReview: true, ...extra }, cookie: asOrg(host),
+    }))
+    expect((await create({})).status).toBe(400)
+    expect((await create({ taskBrief: 'QA', capacity: 1 })).status).toBe(400)
+    expect((await create({ taskBrief: 'QA', groupFormat: 'phone' })).status).toBe(400)
+    const published = await create({ taskBrief: 'QA', capacity: 2 })
+    expect(published.status).toBe(201)
+    const { id } = await published.json()
+    const publicResponse = await openList(req(`${B}/opportunities`, { method: 'GET' }))
+    expect((await publicResponse.json()).opportunities).toContainEqual(expect.objectContaining({ id, groupReview: true }))
+  })
+})
