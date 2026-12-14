@@ -14,6 +14,7 @@ import { NeedSession } from '@/components/features/NeedSession'
 import { DeleteMyData } from '@/components/features/FeedbackClient'
 import { pageSeesDemo } from '@/server/viewer'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Pass } from '@/components/ui/Pass'
 
 export const metadata = { robots: { index: false } }
 
@@ -50,18 +51,28 @@ async function Me({ locale, dict, deleted }: { locale: 'kk' | 'ru'; dict: Dictio
   return (
     <div className="space-y-10">
       {bookings.length ? (
-        <ul className="divide-y divide-line border-y border-line" data-testid="my-tries">
-          {bookings.map((b) => (
-            <li key={b.id} className="space-y-1 py-4">
-              <Link href={`/${locale}/b/${b.id}`} className="font-semibold underline underline-offset-2">
-                {b.title}
-              </Link>
-              <p className="text-sm text-muted">
-                {dict.booking.status[b.status]}
-                {b.proposedAt ?? b.startsAt ? ` · ${formatSlotTime((b.proposedAt ?? b.startsAt)!, locale)}` : ''}
-                {b.status === 'completed' ? ` · ${b.feedbackSent ? dict.me.feedbackLeft : dict.me.feedbackAsk}` : ''}
-              </p>
-              {b.isDemo ? <DataBadge dict={dict} isDemo /> : null}
+        <ul className="space-y-4" data-testid="my-tries">
+          {bookings.map((b, i) => (
+            // A collection of passes: each try is a small pass; the whole pass opens the booking.
+            <li key={b.id} className="rise-in" style={{ '--i': i } as React.CSSProperties}>
+              <Pass
+                className="pressable"
+                punched={b.status === 'confirmed' || b.status === 'completed' ? 'mark' : false}
+                stub={
+                  <div className="space-y-1">
+                    <p className="text-sm text-muted">
+                      {dict.booking.status[b.status]}
+                      {b.proposedAt ?? b.startsAt ? ` · ${formatSlotTime((b.proposedAt ?? b.startsAt)!, locale)}` : ''}
+                      {b.status === 'completed' ? ` · ${b.feedbackSent ? dict.me.feedbackLeft : dict.me.feedbackAsk}` : ''}
+                    </p>
+                    {b.isDemo ? <DataBadge dict={dict} isDemo /> : null}
+                  </div>
+                }
+              >
+                <Link href={`/${locale}/b/${b.id}`} className="font-display text-lg font-semibold leading-snug underline-offset-4 after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-[''] hover:underline">
+                  {b.title}
+                </Link>
+              </Pass>
             </li>
           ))}
         </ul>

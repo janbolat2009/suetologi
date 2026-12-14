@@ -21,6 +21,8 @@ test('a held meeting becomes a contact: employer marks it, both sides leave feed
   await page.getByRole('button', { name: 'Записаться' }).click()
   await expect(page.getByTestId('booking-status')).toHaveAttribute('data-status', 'requested')
   const bookingUrl = page.url()
+  // Not confirmed yet: the pass is not punched.
+  await expect(page.locator('[data-punched]')).toHaveCount(0)
 
   const { ruPath } = await (await team.request.post(`/api/admin/orgs/${orgId}/login-link`, { data: {} })).json()
   const employer = await (await browser.newContext()).newPage()
@@ -36,6 +38,8 @@ test('a held meeting becomes a contact: employer marks it, both sides leave feed
 
   await page.goto(bookingUrl)
   await expect(page.getByTestId('booking-status')).toHaveAttribute('data-status', 'completed')
+  // The visit took place: the pass is punched (the mark is decoration; the status text says the same).
+  await expect(page.locator('[data-punched="stamp"]')).toHaveCount(1)
   await page.getByText('5 — очень полезно').click()
   await page.getByLabel('Что нового о профессии').fill('Как выставляют свет')
   await page.getByRole('button', { name: 'Отправить отзыв' }).click()

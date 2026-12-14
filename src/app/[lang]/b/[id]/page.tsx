@@ -46,6 +46,7 @@ async function Booking({ id, locale, dict }: { id: Promise<string>; locale: 'kk'
     <div className="space-y-8">
       <h1 className="text-display">{dict.booking.title}</h1>
       <Pass
+        punched={b.status === 'confirmed' || b.status === 'completed' ? 'stamp' : false}
         stub={
           <div className="space-y-3">
             <p className="font-semibold" data-testid="booking-status" data-status={b.status}>
