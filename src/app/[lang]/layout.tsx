@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   return (
     <html lang={locale}>
       <body className="min-h-dvh">
-        <header className="glass glass-bar sticky top-0 z-40">
+        <header className="glass glass-bar sticky top-0 z-40" style={{ viewTransitionName: 'site-header' }}>
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
             <Link href={`/${locale}`} className="flex min-h-11 items-center gap-2" aria-label={dict.brand.name}>
               <Logo className="size-8" />

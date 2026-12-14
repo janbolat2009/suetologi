@@ -301,6 +301,72 @@ html[data-lite] .glass {
   }
 }
 
+/*
+  Punched pass: three holes and a round stamp in the stub's corner once the visit is confirmed.
+  On the booking page it plays once: holes appear one by one, then the stamp lands (scale + opacity only).
+  Lite hides it ([data-decor]); reduced motion shows the end state at once.
+*/
+.pass-punch {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--stay);
+  pointer-events: none;
+}
+.pass-hole {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.pass-stamp {
+  margin-left: 4px;
+  transform: rotate(-12deg);
+  opacity: 0.9;
+}
+@keyframes punch-hole {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.6);
+  }
+  60% {
+    opacity: 0.9;
+    transform: rotate(-12deg) scale(0.94);
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+.pass-punch-animate .pass-hole {
+  animation: punch-hole var(--dur-fast) var(--ease-spring) both;
+  animation-delay: calc(240ms + var(--i, 0) * 90ms);
+}
+.pass-punch-animate .pass-stamp {
+  animation: stamp-land var(--dur-enter) var(--ease-out) both;
+  animation-delay: 560ms;
+}
+/* A stub with the punch keeps its text clear of the mark. */
+/* Only the stub's first line (the status) makes room for the mark; the rest keeps the full width. */
+[data-punched] .pass-tear + div > div:first-of-type > :first-child {
+  padding-right: 96px;
+}
+html[data-lite] [data-punched] .pass-tear + div > div:first-of-type > :first-child {
+  padding-right: 0;
+}
+
 /* A path drawn through numbered steps instead of a stack of identical cards. */
 .path-steps {
   counter-reset: step;
@@ -383,6 +449,47 @@ html[data-lite] [data-decor] {
 ::view-transition-new(root) {
   animation-duration: var(--dur-base);
   animation-timing-function: var(--ease-out);
+}
+
+/*
+  Page change (app/[lang]/template.tsx): the old page fades out fast, the new one rises in a little later.
+  The header keeps its place, so only the content moves. Taps during the animation reach the live page.
+*/
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(.page-out) {
+  animation: page-fade var(--dur-fast) var(--ease-out) both reverse;
+}
+::view-transition-new(.page-in) {
+  animation:
+    page-fade var(--dur-base) var(--ease-out) var(--dur-press) both,
+    page-rise var(--dur-enter) var(--ease-spring-soft) both;
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes page-rise {
+  from {
+    transform: translateY(var(--rise-distance));
+  }
+  to {
+    transform: none;
+  }
+}
+html[data-lite]::view-transition-group(*),
+html[data-lite]::view-transition-old(*),
+html[data-lite]::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* Printing the poster: only the poster, on white, no page chrome. */

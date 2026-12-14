@@ -26,6 +26,7 @@
 | Скругления | `rounded-card` 24px, `--radius-field` 16px, `rounded-full` | |
 | Тени | `shadow-card` `shadow-lift` | В режиме Lite тени выключаются |
 | Движение | Длительности `--dur-press` 90 мс, `--dur-fast` 160, `--dur-base` 220, `--dur-enter` 480, `--dur-release` 420, шаг очереди `--stagger` 45 мс; дистанции `--rise-distance` 10px, `--slide-distance` 24px; нажатие `--press-scale` 0.97, широкие элементы `--press-scale-wide` 0.985; кривые `--ease-out`, `--ease-in-out`, пружины `--ease-spring` (с отскоком, отпускание) и `--ease-spring-soft` (без отскока, появление) | Анимируем только `transform` и `opacity`; `.pressable` — нажатие, `.rise-in` + `--i` — появление по порядку чтения; `prefers-reduced-motion` и Lite отключают анимации и нажатие |
+| Переходы | `app/[lang]/template.tsx` + `<ViewTransition enter="page-in" exit="page-out">`, шапка `viewTransitionName: site-header` | Улучшение: без API — обычная смена страницы; Lite и reduced motion — без анимации |
 | Стекло | `.glass` (+ `.glass-bar` для линии под шапкой) | Один размытый слой в кадре — липкая шапка (blur 14 px). Нижние панели действий — плотный фон. Никогда на элементах списков. Без `backdrop-filter`, в Lite и при `prefers-reduced-transparency` — непрозрачный фон |
 | Отклик | `haptic()` из `src/lib/client/haptic.ts` | 8 мс вибрации после успешной записи и сохранения условий; молчит без Vibration API и при `prefers-reduced-motion` |
 
@@ -42,6 +43,7 @@
 | `LangSwitch` | В шапке | Показывает название другого языка на нём самом |
 | `CountUp` | Крупная цифра | Без анимации при `prefers-reduced-motion` и в Lite |
 | `EmptyState` | Пусто: пунктирная рамка, честная фраза, не больше одного действия | Без иллюстраций и выдуманных чисел; `role="status"` |
+| `Pass punched` | `'stamp'` — один раз пробить на странице записи; `'mark'` — метка в списках | Дырочки и штамп декоративные (`aria-hidden`, `data-decor`), статус говорит текстом |
 
 Паттерны в CSS: `.pass` + `.pass-tear` (пропуск), `.path-steps` (нумерованный путь), `.pressable` (отклик на нажатие), `.rise-in` с `--i` (появление списка по очереди), `.skeleton`.
 

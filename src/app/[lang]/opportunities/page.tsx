@@ -70,8 +70,8 @@ async function OpenList({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionar
     <div className="space-y-6">
       {opps.length ? (
         <ul className="divide-y divide-line border-y border-line">
-          {opps.map((o) => (
-            <li key={o.id}>
+          {opps.map((o, i) => (
+            <li key={o.id} className="rise-in" style={{ '--i': i } as React.CSSProperties}>
               <Link href={`/${locale}/o/${o.id}`} className="pressable block space-y-1 py-4" data-testid="opp-link">
                 <span className="text-eyebrow text-accent">{dict.kinds[o.kind as keyof Dictionary['kinds']]}</span>
                 <span className="block font-display text-lg font-semibold leading-snug">{o.title}</span>
