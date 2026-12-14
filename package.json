@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "test:race": "tsx scripts/race-check.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
