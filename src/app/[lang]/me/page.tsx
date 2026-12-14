@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { NeedSession } from '@/components/features/NeedSession'
 import { DeleteMyData } from '@/components/features/FeedbackClient'
 import { pageSeesDemo } from '@/server/viewer'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export const metadata = { robots: { index: false } }
 
@@ -65,10 +66,9 @@ async function Me({ locale, dict, deleted }: { locale: 'kk' | 'ru'; dict: Dictio
           ))}
         </ul>
       ) : (
-        <div className="space-y-3">
+        <EmptyState action={<LinkButton href={`/${locale}/opportunities`}>{dict.me.toOpps}</LinkButton>}>
           <p>{dict.me.empty}</p>
-          <LinkButton href={`/${locale}/opportunities`}>{dict.me.toOpps}</LinkButton>
-        </div>
+        </EmptyState>
       )}
       {next.afterMeeting ? (
         <section aria-labelledby="next-invitations" className="space-y-3" data-testid="next-invitations">

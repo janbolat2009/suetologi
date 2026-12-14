@@ -11,6 +11,7 @@ import { pageSeesDemo } from '@/server/viewer'
 import { DemandForm } from '@/components/features/DemandForm'
 import { DataBadge } from '@/components/ui/DataBadge'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export async function generateMetadata() {
   const dict = await getDictionary()
@@ -82,7 +83,11 @@ async function OpenList({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionar
             </li>
           ))}
         </ul>
-      ) : <p className="font-medium">{dict.opps.empty}</p>}
+      ) : (
+        <EmptyState testId="opps-empty">
+          <p>{dict.opps.empty}</p>
+        </EmptyState>
+      )}
       {!hasRealSeats ? <DemandForm t={{ demand: dict.demand, kinds: dict.kinds, interests: dict.interests, errors: dict.errors }} /> : null}
     </div>
   )
