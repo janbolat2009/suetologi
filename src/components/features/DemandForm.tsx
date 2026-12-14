@@ -8,9 +8,9 @@ import { OPP_KINDS } from '@/lib/catalog/opportunities'
 import { send, uuid } from '@/lib/client/send'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
+import { selectClass } from '@/components/ui/field'
 
 type Strings = Pick<Dictionary, 'demand' | 'interests' | 'kinds' | 'errors'>
-const selectClass = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2'
 
 export function DemandForm({ t }: { t: Strings }) {
   const requestId = useRef<string | null>(null)

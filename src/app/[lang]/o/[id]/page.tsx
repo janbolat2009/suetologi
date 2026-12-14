@@ -14,6 +14,7 @@ import { NeedSession } from '@/components/features/NeedSession'
 import { SuggestedInvitations } from '@/components/features/SuggestedInvitations'
 import { OpportunityFacts } from '@/components/features/OpportunityFacts'
 import { BookForm, ComplaintForm } from '@/components/features/BookingClient'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 export default async function OpportunityPage({ params }: PageProps<'/[lang]/o/[id]'>) {
   const locale = await getLocale()
@@ -32,15 +33,22 @@ async function Opportunity({ id, locale, dict }: { id: Promise<string>; locale: 
   const opp = view?.opportunity
   if (!opp)
     return (
-      <div className="space-y-4">
-        <p className="text-lg font-semibold">{view?.reason ? dict.opp.unavailableReason[view.reason] : dict.opp.notOpen}</p>
+      <div className="space-y-6">
+        <EmptyState
+          title={view?.reason ? dict.opp.unavailableReason[view.reason] : dict.opp.notOpen}
+          action={view?.alternatives.length ? null : <LinkButton href={`/${locale}/opportunities`}>{dict.booking.back}</LinkButton>}
+        >
+          {!view?.alternatives.length && view?.reason ? <p>{dict.opp.noAlternatives}</p> : null}
+        </EmptyState>
         {view?.alternatives.length ? (
           <section className="space-y-2" data-testid="invitation-alternatives">
             <h2 className="text-title">{dict.opp.alternatives}</h2>
             <SuggestedInvitations invitations={view.alternatives} locale={locale} dict={dict} />
+            <LinkButton href={`/${locale}/opportunities`} variant="secondary">
+              {dict.booking.back}
+            </LinkButton>
           </section>
-        ) : view?.reason ? <p>{dict.opp.noAlternatives}</p> : null}
-        <LinkButton href={`/${locale}/opportunities`}>{dict.booking.back}</LinkButton>
+        ) : null}
       </div>
     )
   const session = await getCurrentSession()

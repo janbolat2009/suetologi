@@ -13,6 +13,7 @@ import { Notice } from '@/components/ui/Notice'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/components/ui/cn'
 import { PathCard, PathPair } from '@/components/features/PathCard'
+import { selectClass } from '@/components/ui/field'
 
 type Query = Promise<Record<string, string | string[] | undefined>>
 type Away = (typeof COMPARISON_PLACES)[number]
@@ -104,7 +105,7 @@ async function Calc({ query, locale, dict }: { query: Query; locale: 'kk' | 'ru'
   )
 }
 
-const field = 'block min-h-12 w-full rounded-[var(--radius-field)] border-2 border-line bg-surface px-3 font-semibold focus:border-accent'
+const field = selectClass
 
 function CalcForm({ dict, locale, away, industry, family }: { dict: Dictionary; locale: 'kk' | 'ru'; away: Away; industry: Industry; family: boolean }) {
   const c = dict.calc
