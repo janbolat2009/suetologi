@@ -28,9 +28,14 @@ export default async function MapPage() {
       <Suspense fallback={<Skeleton className="h-80 w-full" />}>
         <Orgs locale={locale} dict={dict} />
       </Suspense>
-      <LinkButton href={`/${locale}/opportunities`} variant="secondary" size="lg">
-        {dict.map.toOpps}
-      </LinkButton>
+      <div className="flex flex-wrap gap-2">
+        <LinkButton href={`/${locale}/discover`} size="lg">
+          {dict.discover.link}
+        </LinkButton>
+        <LinkButton href={`/${locale}/opportunities`} variant="secondary" size="lg">
+          {dict.map.toOpps}
+        </LinkButton>
+      </div>
     </div>
   )
 }

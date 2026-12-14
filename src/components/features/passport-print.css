@@ -1,0 +1,6 @@
+/* Passport print: only the passport on paper, A4 with plain margins. A stylesheet: the CSP allows only 'self' styles. */
+@media print {
+  @page { size: A4; margin: 15mm; }
+  header:not([data-print="keep"]), footer, nav, [data-print="hide"] { display: none !important; }
+  [data-print="sheet"] { color: #000; background: #fff; }
+}

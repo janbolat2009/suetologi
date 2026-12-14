@@ -15,6 +15,8 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { OrgBookingActions, OrgLogout, OrgTelegram, SlotStatusButton } from '@/components/org/OrgClient'
 import { botConfigured } from '@/server/telegram'
 import { OrgReinvite } from '@/components/features/FeedbackClient'
+import { listOrgQuestions } from '@/server/repos/booking-questions'
+import { questionText } from '@/lib/booking/questions'
 
 export const metadata = { robots: { index: false } }
 
@@ -40,7 +42,7 @@ async function Cabinet({ locale, dict, created }: { locale: 'kk' | 'ru'; dict: D
   if (!orgId) return <Message title={dict.org.title} text={dict.org.needLogin} />
   const org = await getOrgCabinet(orgId)
   if (!org) return <Message title={dict.org.title} text={dict.org.blocked} />
-  const [bookings, slots, justCreated] = await Promise.all([listOrgBookings(orgId, locale), listOrgOpportunities(orgId, locale), created])
+  const [bookings, slots, justCreated, questions] = await Promise.all([listOrgBookings(orgId, locale), listOrgOpportunities(orgId, locale), created, listOrgQuestions(orgId)])
   const t = { org: dict.org, errors: dict.errors }
 
   return (
@@ -70,7 +72,7 @@ async function Cabinet({ locale, dict, created }: { locale: 'kk' | 'ru'; dict: D
               <h3 className="text-lg font-semibold">{dict.org.section[key]}</h3>
               <ul className="space-y-3">
                 {rows.map((b) => (
-                  <BookingCard key={b.id} b={b} locale={locale} dict={dict} />
+                  <BookingCard key={b.id} b={b} locale={locale} dict={dict} questions={questions[b.id] ?? []} />
                 ))}
               </ul>
             </div>
@@ -118,7 +120,7 @@ async function Cabinet({ locale, dict, created }: { locale: 'kk' | 'ru'; dict: D
   )
 }
 
-function BookingCard({ b, locale, dict }: { b: OrgBookingRow; locale: 'kk' | 'ru'; dict: Dictionary }) {
+function BookingCard({ b, locale, dict, questions }: { b: OrgBookingRow; locale: 'kk' | 'ru'; dict: Dictionary; questions: string[] }) {
   const at = b.proposedAt ?? b.startsAt
   const started = b.started
   const who = b.nickname ? fill(dict.org.studentNick, { nickname: b.nickname, grade: b.gradeBand }) : fill(dict.org.student, { grade: b.gradeBand })
@@ -135,6 +137,16 @@ function BookingCard({ b, locale, dict }: { b: OrgBookingRow; locale: 'kk' | 'ru
         <p className={b.parentAcked ? 'text-sm font-semibold text-stay' : 'text-sm text-muted'} data-testid="org-parent">
           {b.parentAcked ? dict.org.parentYes : dict.org.parentNo}
         </p>
+        {questions.length ? (
+          <div className="rounded-xl bg-surface-2 p-3 text-sm" data-testid="org-questions">
+            <p className="font-semibold">{dict.questions.orgTitle}</p>
+            <ol className="list-decimal pl-5">
+              {questions.map((id) => questionText(id, locale)).filter(Boolean).map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
         {b.answerText ? (
           <div className="rounded-xl bg-surface-2 p-3 text-sm">
             <p className="font-semibold">{dict.org.answer}</p>

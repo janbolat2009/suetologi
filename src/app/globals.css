@@ -2,26 +2,27 @@
 @import '@fontsource-variable/montserrat/wght.css';
 
 /*
-  Design tokens. Palette: warm paper (steppe dust), deep ink, one sun accent,
-  and two equally strong path colors: steppe green (stay) and sky blue (go).
-  All text/background pairs below are checked for WCAG AA contrast.
+  Design tokens. Palette: soft paper, neutral graphite ink (no purple cast), one calm amber
+  accent, and two equally strong path colors: steppe green (stay) and sky blue (go).
+  The dark theme is graphite, not black, with off-white text: less glare on cheap screens.
+  All text/background pairs below are checked for WCAG AA contrast (4.5:1 and up).
 */
 :root {
-  --bg: #faf6ef;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --surface-2: #f3ede3;
-  --ink: #1b1a2b;
-  --muted: #5f596b;
-  --line: #e6dfd3;
-  --accent: #c93f0b;
+  --surface-2: #eeebe4;
+  --ink: #1d2327;
+  --muted: #585f66;
+  --line: #e3dfd6;
+  --accent: #b4470f;
   --accent-ink: #ffffff;
-  --accent-soft: #ffe8d9;
-  --stay: #2f6f4e;
-  --stay-soft: #dff0e6;
-  --go: #2557a7;
-  --go-soft: #e0e9f8;
-  --warn: #8a5a00;
-  --warn-soft: #fff1cc;
+  --accent-soft: #fbe6d6;
+  --stay: #2e6b4c;
+  --stay-soft: #dcefe4;
+  --go: #2a5aa0;
+  --go-soft: #dfe8f6;
+  --warn: #7a5200;
+  --warn-soft: #fbefcf;
   --danger: #b42318;
   --on-stay: #ffffff;
   --on-go: #ffffff;
@@ -55,26 +56,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12111c;
-    --surface: #1c1b29;
-    --surface-2: #252436;
-    --ink: #f3efe7;
-    --muted: #b3adbf;
-    --line: #34324a;
-    --accent: #ff8a5c;
-    --accent-ink: #1b1a2b;
-    --accent-soft: #3a2219;
-    --stay: #7fd3a6;
-    --stay-soft: #19302a;
-    --go: #8fb4ff;
-    --go-soft: #1b2742;
-    --warn: #ffd166;
-    --warn-soft: #3a2f12;
-    --danger: #ff8a80;
-    --on-stay: #0f2419;
-    --on-go: #0f1a33;
+    --bg: #141618;
+    --surface: #1c1f22;
+    --surface-2: #24282c;
+    --ink: #e7e5e0;
+    --muted: #a5abb1;
+    --line: #30353a;
+    --accent: #eea064;
+    --accent-ink: #1d1409;
+    --accent-soft: #3a2a1a;
+    --stay: #7cc9a0;
+    --stay-soft: #1a2e26;
+    --go: #93b4ea;
+    --go-soft: #1c2738;
+    --warn: #e6c36c;
+    --warn-soft: #352c14;
+    --danger: #f09a8f;
+    --on-stay: #0d2118;
+    --on-go: #0e1a2e;
     --on-danger: #2a0b08;
-    --focus: #8fb4ff;
+    --focus: #93b4ea;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
     --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 18px 40px -16px rgb(0 0 0 / 0.7);
   }

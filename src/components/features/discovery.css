@@ -1,0 +1,14 @@
+/* Discovery map motion. A stylesheet, not inline: the CSP allows only 'self' styles. */
+.dm-hole{transform-box:fill-box;transform-origin:center;animation:dm-reveal 1.6s cubic-bezier(.2,.8,.2,1) both}
+.dm-ring{transform-box:fill-box;transform-origin:center;animation:dm-pulse 2.4s ease-out infinite}
+.dm-lock{animation:dm-twinkle 3.2s ease-in-out infinite}
+.dm-fog{animation:dm-drift 18s ease-in-out infinite alternate}
+.dm-bar{transform-box:fill-box;transform-origin:left center;animation:dm-bar 1.4s cubic-bezier(.2,.8,.2,1) both}
+.dm-d1{animation-delay:.3s}.dm-d2{animation-delay:.65s}.dm-d3{animation-delay:1s}.dm-d4{animation-delay:1.35s}
+.dm-d5{animation-delay:1.7s}.dm-d6{animation-delay:2.05s}.dm-d7{animation-delay:2.4s}.dm-d8{animation-delay:2.75s}
+@keyframes dm-reveal{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes dm-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes dm-twinkle{0%,100%{opacity:.45}50%{opacity:.95}}
+@keyframes dm-drift{from{transform:translate(-6px,-4px)}to{transform:translate(6px,4px)}}
+@keyframes dm-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.dm-hole,.dm-ring,.dm-lock,.dm-fog,.dm-bar{animation:none}}
