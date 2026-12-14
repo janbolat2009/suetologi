@@ -69,7 +69,7 @@ export function DemoControls({ errors, locale }: { errors: Errors; locale: strin
   const [message, setMessage] = useState<ReactNode>(null)
   async function quick() {
     const data = await call<{ orgId: string; opportunityId: string }>('/api/admin/demo/quick', 'POST', {})
-    if (data) setMessage(<>Создано: «Демо: фотостудия» и приглашение «Съёмка с фотографом» на послезавтра. Обе записи помечены как тестовые.</>)
+    if (data) setMessage(<>Создано: «Демо: фотостудия» и приглашение «Съёмка с фотографом» по договорённости, без даты: «Состоялось» можно отметить сразу после подтверждения. Обе записи помечены как тестовые.</>)
   }
   async function reset() {
     if (!window.confirm('Удалить все тестовые данные? Настоящие организации и приглашения останутся.')) return
