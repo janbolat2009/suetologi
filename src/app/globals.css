@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/montserrat/wght.css';
-@import '@fontsource-variable/unbounded/wght.css';
 
 /*
   Design tokens. Palette: warm paper (steppe dust), deep ink, one sun accent,
@@ -102,7 +101,8 @@
   --color-on-go: var(--on-go);
   --color-on-danger: var(--on-danger);
   --font-sans: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Unbounded Variable', 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Headings use Montserrat too: Unbounded has no Ә Ғ Қ Ң Ө Ұ Ү Һ, so Kazakh headings and the «Таңдау» logo switched font mid-word. */
+  --font-display: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
   --radius-card: 24px;
   --radius-field: 16px;
   --radius-pill: 999px;
@@ -130,7 +130,7 @@ body {
 /* Fluid type scale. Long Kazakh words must wrap instead of overflowing on 360px screens. */
 .text-display {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem);
   line-height: 1.12;
   letter-spacing: -0.01em;
