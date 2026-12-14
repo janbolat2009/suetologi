@@ -73,8 +73,18 @@ describe('matchConditions', () => {
     }
     const r = matchConditions({ conditions: [{ id: 'field', importance: 3 }, { id: 'try_first', importance: 2 }], interests: ['it'], data, now })
     expect(r.verdicts.flatMap((v) => v.evidence)).toEqual([])
-    expect(r.verdicts.map((v) => v.status)).toEqual(['missing', 'missing'])
+    // No checked host at all: the catalog is empty, so the app says it does not know rather than "not here".
+    expect(r.verdicts.map((v) => v.status)).toEqual(['unknown', 'unknown'])
     expect(r.today).toEqual([])
+  })
+
+  it('an empty catalog is "not checked yet", not "missing"; with one checked host a gap is "missing" again', () => {
+    const conditions = [{ id: 'field' as const, importance: 3 as const }, { id: 'try_first' as const, importance: 2 as const }, { id: 'mentor' as const, importance: 2 as const }]
+    const none = matchConditions({ conditions, interests: ['law'], data: empty, now })
+    expect(none.verdicts.map((v) => [v.status, v.reason.key])).toEqual([['unknown', 'catalog_empty'], ['unknown', 'catalog_empty'], ['unknown', 'catalog_empty']])
+    const oneHost: PlaceSnapshot = { ...empty, orgs: [{ id: 'g1', name: 'Аптека', kind: 'business', tags: ['medicine'], status: 'verified', isDemo: false }] }
+    const some = matchConditions({ conditions, interests: ['law'], data: oneHost, now })
+    expect(some.verdicts.map((v) => v.status)).toEqual(['missing', 'missing', 'missing'])
   })
 
   it('an empty place gives only missing/unknown verdicts and no picks, without throwing', () => {

@@ -37,7 +37,9 @@ const oppEvidence = (o: SnapshotOpportunity): Evidence => ({ kind: 'opportunity'
 export function matchConditions({ conditions, interests, data, now }: MatchInput): MatchResult {
   const open = bookable(data.opportunities, now)
   const tags = new Set(interests)
-  const verdicts = conditions.map((c) => judge(c, tags, open, data))
+  // No checked organization at all yet: "not in the catalog" would read as "not in the city", so say we do not know.
+  const catalogEmpty = open.length === 0 && data.mentors.length === 0 && !data.orgs.some((g) => g.status === 'verified')
+  const verdicts = conditions.map((c) => judge(c, tags, open, data, catalogEmpty))
 
   const totalWeight = conditions.reduce((s, c) => s + c.importance, 0)
   const haveWeight = verdicts.reduce((s, v) => s + (v.status === 'have' ? v.importance : 0), 0)
@@ -49,7 +51,7 @@ export function matchConditions({ conditions, interests, data, now }: MatchInput
   return { verdicts, coverage, today: pickToday(open, tags, now) }
 }
 
-function judge(c: ChosenCondition, tags: Set<string>, open: SnapshotOpportunity[], data: PlaceSnapshot): Verdict {
+function judge(c: ChosenCondition, tags: Set<string>, open: SnapshotOpportunity[], data: PlaceSnapshot, catalogEmpty: boolean): Verdict {
   const v = (status: Verdict['status'], reason: Reason, evidence: Evidence[] = []): Verdict => ({
     conditionId: c.id,
     importance: c.importance,
@@ -57,6 +59,8 @@ function judge(c: ChosenCondition, tags: Set<string>, open: SnapshotOpportunity[
     reason,
     evidence: evidence.slice(0, MAX_EVIDENCE),
   })
+
+  if (catalogEmpty && (c.id === 'field' || c.id === 'try_first' || c.id === 'mentor')) return v('unknown', r('catalog_empty'))
 
   switch (c.id) {
     case 'field': {
