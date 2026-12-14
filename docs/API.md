@@ -8,7 +8,7 @@
 |---|---|---|
 | Формат ошибки | `{ "error": { "code": "capacity_full", "messageKey": "errors.capacity_full" } }`. `messageKey` — ключ словаря kk/ru, клиент показывает текст через `apiErrorText()`. | `src/server/http.ts`, `src/lib/client/api-error.ts` |
 | Обёртка | Каждая ручка обёрнута в `handle()`: `HttpError` → его код; известные ошибки Postgres → `409 conflict` (дубликат), `400 validation_failed` (CHECK, плохое значение), `503 db_unavailable` + `Retry-After: 5` (нет соединения, пулер переполнен); всё остальное → `500 internal` без подробностей. В лог пишется только код ошибки, таблица и ограничение — без значений. | `src/server/http.ts` |
-| Тело запроса | Только `Content-Type: application/json` (иначе `415`), не больше 16 КБ (`413`), каждое тело проверяет zod-схема (`400 validation_failed`). Лишние поля отбрасываются или запрещены (`strictObject`). Обычная HTML-форма с чужого сайта так отправить не может — защита от CSRF вдобавок к SameSite. | `readJson()` в `src/server/http.ts`, схемы в `src/lib/validation/*` |
+| Тело запроса | Только `Content-Type: application/json` (иначе `415`), не больше 16 КБ (`413`; поток читается не дальше 16 КБ в байтах, даже без `Content-Length` или с ложным), каждое тело проверяет zod-схема (`400 validation_failed`). Лишние поля отбрасываются или запрещены (`strictObject`). Обычная HTML-форма с чужого сайта так отправить не может — защита от CSRF вдобавок к SameSite. | `readJson()` в `src/server/http.ts`, схемы в `src/lib/validation/*` |
 | id в пути | uuid проверяется zod; не uuid → `404`. Токены ссылок — `^[A-Za-z0-9_-]{20,100}$`, иначе `404` до запроса к базе. | маршруты, `src/lib/validation/params.ts` |
 | Неизвестный адрес | любой метод на несуществующий `/api/...` → `404 not_found` в том же формате. | `src/app/api/[...path]/route.ts` |
 | Заголовки | CSP, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy, `X-Frame-Options: DENY` на всех ответах. | `src/lib/security/headers.ts`, `next.config.ts` |
@@ -31,7 +31,7 @@
 
 ### Лимиты частоты
 
-Окно фиксированное, счётчик в Postgres (`hit_rate_limit`), ключ — HMAC от IP (сам IP не хранится) или id сессии. Превышение → `429 rate_limited`.
+Окно фиксированное, счётчик в Postgres (`hit_rate_limit`), ключ — HMAC от IP (сам IP не хранится) или id сессии. IP берётся из `X-Forwarded-For` только на Vercel, который сам перезаписывает этот заголовок; вне Vercel заголовки пересылки — слова клиента, они не читаются, и все запросы делят один счётчик (`clientKey()` в `src/server/rate-limit.ts`, решение 107). Превышение → `429 rate_limited`.
 
 | Что | Лимит | Ключ |
 |---|---|---|

@@ -1,5 +1,5 @@
-// Renders the logo into PNG app icons (run once: node scripts/make-icons.cjs). Same drawing as components/ui/Logo.tsx.
-const { chromium } = require('playwright')
+// Renders the logo into PNG app icons (run once: node scripts/make-icons.mjs). Same drawing as components/ui/Logo.tsx.
+import { chromium } from 'playwright'
 const logo = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${32 + 2 * pad} ${32 + 2 * pad}" width="100%" height="100%">
   <rect x="${-pad}" y="${-pad}" width="${32 + 2 * pad}" height="${32 + 2 * pad}" fill="#faf6ef"/>
   <circle cx="16" cy="18" r="8" fill="#c93f0b"/>

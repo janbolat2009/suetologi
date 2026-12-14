@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { nicknameSchema } from '@/lib/validation/nickname'
+import { TIME_PREFERENCES } from '@/lib/booking/time-preference'
 
 const nickname = nicknameSchema.optional()
 
@@ -7,6 +8,7 @@ export const bookingCreateSchema = z.object({
   opportunityId: z.uuid(),
   idempotencyKey: z.uuid(),
   nickname,
+  timePreference: z.enum(TIME_PREFERENCES).optional(),
   /** Honeypot: a hidden field people never fill. Bots do. */
   website: z.string().max(0).optional(),
 })

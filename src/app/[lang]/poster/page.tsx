@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import QRCode from 'qrcode'
 import { Suspense } from 'react'
-import { z } from 'zod'
+import { opportunityId } from '@/lib/validation/opportunity'
 import { getDictionary, getLocale, type Dictionary } from '@/i18n/dictionaries'
 import { getOpenOpportunity } from '@/server/repos/opportunities'
 import { pageSeesDemo } from '@/server/viewer'
@@ -38,13 +38,12 @@ async function Poster({
   locale: 'kk' | 'ru'
   dict: Dictionary
 }) {
-  const o = (await query).o
-  const id = typeof o === 'string' && z.uuid().safeParse(o).success ? o : null
+  const id = opportunityId((await query).o)
   const opp = id ? await getOpenOpportunity(id, locale, { showDemo: await pageSeesDemo() }) : null
   const h = await headers()
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost'
   const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-  const url = `${proto}://${host}/${locale}${opp ? `/o/${opp.id}` : ''}`
+  const url = `${proto}://${host}/${locale}${id ? `/o/${id}` : ''}`
   const svg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1b1a2b', light: '#ffffff' } })
 
   return (
@@ -62,8 +61,9 @@ async function Poster({
           <span className="font-display text-2xl font-bold">{dict.brand.name}</span>
         </div>
         <p className="text-eyebrow text-[#c93f0b]">{dict.home.eyebrow}</p>
-        <h1 className="text-display">{opp ? `${dict.poster.invite}: ${opp.title}` : dict.home.title}</h1>
-        {opp ? null : <p className="text-lg">{dict.home.lead}</p>}
+        <h1 className="text-display">{opp ? `${dict.poster.invite}: ${opp.title}` : id ? dict.poster.invite : dict.home.title}</h1>
+        {opp?.isDemo ? <p>{dict.badge.demo}</p> : null}
+        {id ? null : <p className="text-lg">{dict.home.lead}</p>}
         {/* qrcode returns a plain SVG built from the URL above; nothing user-written goes into it. */}
         <div className="w-64 max-w-full" role="img" aria-label={url} dangerouslySetInnerHTML={{ __html: svg }} />
         <p className="font-semibold">{dict.poster.scan}</p>

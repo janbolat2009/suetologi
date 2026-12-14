@@ -93,3 +93,147 @@ test('a sign-in link that is wrong explains what to do; the cabinet without a li
   await page.goto('/ru/org/safety')
   await expect(page.getByRole('link', { name: 'Трудовой кодекс РК на adilet.zan.kz' })).toHaveAttribute('href', 'https://adilet.zan.kz/rus/docs/K1500000414')
 })
+
+test('repeat a completed demo visit with new date and capacity at 360px', async ({ page, browser }) => {
+  const team = await browser.newContext()
+  try {
+    const { orgId } = await teamWithQuickDemo(team.request)
+    const old = await team.request.post('/api/admin/opportunities', { data: {
+      orgId, kind: 'job_shadow', titleRu: 'QA: повтор пробы', startsAt: '2020-01-01T10:00:00+05:00',
+      tags: ['creative'], durationMinutes: 90, capacity: 5, groupFormat: 'group', locationText: 'QA',
+    } })
+    expect(old.status()).toBe(201)
+    const { id } = await old.json()
+    expect((await team.request.patch(`/api/admin/opportunities/${id}`, { data: { status: 'published' } })).status()).toBe(200)
+    const token = (await loginPath(team.request, orgId, 'kk')).split('/login/')[1]
+    expect((await page.request.post('/api/org/login', { data: { token } })).status()).toBe(200)
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto('/kk/org')
+    const visits = page.getByTestId('org-slot').filter({ hasText: 'QA: повтор пробы' })
+    await visits.getByRole('link', { name: kk.org.repeatSlot }).click()
+    await expect(page.getByLabel(kk.org.form.titleRu, { exact: true })).toHaveValue('QA: повтор пробы')
+    await page.getByRole('button', { name: kk.common.next }).click()
+    const date = page.getByLabel(kk.org.form.time)
+    const capacity = page.getByLabel(kk.org.form.capacity)
+    await expect(date).toHaveValue('')
+    await expect(capacity).toHaveValue('')
+    await date.fill('2030-03-15T10:00')
+    await capacity.fill('2')
+    await page.getByRole('button', { name: kk.common.next }).click()
+    await page.getByLabel(kk.org.form.safetyAgree).check()
+    await page.getByRole('button', { name: kk.org.form.publish }).click()
+    await expect(visits).toHaveCount(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  } finally {
+    await team.close()
+  }
+})
+
+test('a student requests a weekend and accepts the host proposal at 360px', async ({ page, browser }) => {
+  const team = await browser.newContext()
+  const employer = await browser.newContext()
+  try {
+    const { orgId, opportunityId } = await teamWithQuickDemo(team.request)
+    const token = (await loginPath(team.request, orgId, 'kk')).split('/login/')[1]
+    expect((await employer.request.post('/api/org/login', { data: { token } })).status()).toBe(200)
+    // The test invitation is only visible to a test session: sign in as the jury first (decision 103).
+    expect((await juryLogin(page.request)).status()).toBe(200)
+    expect((await page.request.post('/api/sessions', { data: { lang: 'kk', gradeBand: '10', interests: ['creative'], baselineContacts: 0 } })).status()).toBe(201)
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto(`/kk/o/${opportunityId}`)
+    await page.getByLabel(kk.opp.timeChoice).selectOption('weekend')
+    await page.getByRole('button', { name: kk.opp.requestTime }).click()
+    await expect(page.getByText(kk.booking.awaitTime)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    const cabinet = await employer.newPage()
+    await cabinet.setViewportSize({ width: 360, height: 760 })
+    await cabinet.goto('/kk/org')
+    const row = cabinet.getByTestId('org-booking').filter({ hasText: kk.org.timePreference.weekend })
+    await expect(row).toBeVisible()
+    await expect(row.getByRole('button', { name: kk.org.confirm, exact: true })).toHaveCount(0)
+    const match = page.url().match(/\/b\/([^/]+)$/)
+    const bookingId = match![1]
+    expect((await employer.request.patch(`/api/org/bookings/${bookingId}`, {
+      data: { action: 'propose_time', proposedAt: '2030-03-15T10:00:00+05:00' },
+    })).status()).toBe(200)
+    await page.reload()
+    await page.getByRole('button', { name: kk.booking.acceptTime }).click()
+    await expect(page.getByTestId('booking-status')).toHaveAttribute('data-status', 'confirmed')
+  } finally {
+    await Promise.all([team.close(), employer.close()])
+  }
+})
+
+test('participants see a scheduled discussion attached to a micro-task at 360px', async ({ page, browser }) => {
+  const team = await browser.newContext()
+  try {
+    const { orgId } = await teamWithQuickDemo(team.request)
+    expect((await team.request.patch(`/api/admin/orgs/${orgId}`, { data: { safeFormats: ['job_shadow', 'micro_task'] } })).status()).toBe(200)
+    const token = (await loginPath(team.request, orgId, 'kk')).split('/login/')[1]
+    expect((await page.request.post('/api/org/login', { data: { token } })).status()).toBe(200)
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto('/kk/org/new')
+    await page.getByText(kk.kinds.micro_task, { exact: true }).click()
+    await page.getByLabel(kk.org.form.titleRu, { exact: true }).fill('QA: встреча с заданием')
+    await page.getByLabel(kk.org.form.titleKk, { exact: true }).fill('QA: тапсырма және кездесу')
+    await page.getByLabel(kk.org.form.groupReview).check()
+    await page.getByText(kk.interests.creative).click()
+    await page.getByRole('button', { name: kk.common.next }).click()
+    await expect(page.getByText(kk.org.form.reviewNeedsTask)).toBeVisible()
+    await page.getByLabel(kk.org.form.taskBrief, { exact: true }).fill('QA тапсырмасы')
+    await page.getByRole('button', { name: kk.common.next }).click()
+    await page.getByLabel(kk.org.form.time).fill('2030-03-15T10:00')
+    await page.getByRole('button', { name: kk.common.next }).click()
+    await page.getByLabel(kk.org.form.location).fill('QA')
+    await page.getByLabel(kk.org.form.safetyAgree).check()
+    await page.getByRole('button', { name: kk.org.form.publish }).click()
+    await page.getByRole('link', { name: 'QA: тапсырма және кездесу' }).click()
+    await expect(page.getByRole('heading', { name: kk.opp.taskWithReview })).toBeVisible()
+    await expect(page.getByText(kk.opp.taskWithReviewHint)).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  } finally {
+    await team.close()
+  }
+})
+
+test('after a demo meeting My tries suggests a new test invitation at 360px', async ({ page, browser }) => {
+  const team = await browser.newContext()
+  const employer = await browser.newContext()
+  try {
+    const { orgId } = await teamWithQuickDemo(team.request)
+    const publish = async (title: string) => {
+      const created = await team.request.post('/api/admin/opportunities', { data: {
+        orgId, kind: 'job_shadow', titleRu: title, tags: ['engineering', 'law'],
+        durationMinutes: 60, capacity: 3, groupFormat: 'group',
+      } })
+      expect(created.status()).toBe(201)
+      const { id } = await created.json()
+      expect((await team.request.patch(`/api/admin/opportunities/${id}`, { data: { status: 'published' } })).status()).toBe(200)
+      return id as string
+    }
+    const first = await publish('QA: первая встреча')
+    const second = await publish('QA: вторая встреча')
+    // The test invitation is only visible to a test session: sign in as the jury first (decision 103).
+    expect((await juryLogin(page.request)).status()).toBe(200)
+    expect((await page.request.post('/api/sessions', { data: { lang: 'kk', gradeBand: '10', interests: ['law'], baselineContacts: 0 } })).status()).toBe(201)
+    const booked = await page.request.post('/api/bookings', { data: { opportunityId: first, idempotencyKey: crypto.randomUUID() } })
+    expect(booked.status()).toBe(201)
+    const { bookingId } = await booked.json()
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto('/kk/me')
+    const suggestions = page.getByTestId('next-invitations')
+    await expect(suggestions).toHaveCount(0)
+    const token = (await loginPath(team.request, orgId, 'kk')).split('/login/')[1]
+    expect((await employer.request.post('/api/org/login', { data: { token } })).status()).toBe(200)
+    for (const action of ['confirm', 'complete']) {
+      expect((await employer.request.patch(`/api/org/bookings/${bookingId}`, { data: { action } })).status()).toBe(200)
+    }
+    await page.reload()
+    await expect(suggestions.getByRole('heading', { name: kk.me.nextTitle })).toBeVisible()
+    await expect(suggestions.locator(`a[href="/kk/o/${first}"]`)).toHaveCount(0)
+    await expect(suggestions.locator(`a[href="/kk/o/${second}"]`)).toContainText(kk.badge.demo)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  } finally {
+    await Promise.all([team.close(), employer.close()])
+  }
+})

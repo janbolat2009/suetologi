@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { INTERESTS } from '@/lib/catalog/interests'
 import { KZ_BOUNDS } from '@/lib/geo'
 
-export const OPP_KINDS = ['job_shadow', 'micro_task', 'excursion', 'mentor_call', 'volunteer'] as const
+import { OPP_KINDS } from '@/lib/catalog/opportunities'
+
+export { OPP_KINDS }
 export const ORG_KINDS = ['business', 'school', 'college', 'university', 'clinic', 'ngo', 'government', 'other'] as const
 export const GROUP_FORMATS = ['group', 'public_place', 'online', 'phone'] as const
 

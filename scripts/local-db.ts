@@ -8,9 +8,9 @@ export type LocalDb = { url: string; stop: () => Promise<void> }
  * on a local TCP port so the app connects exactly like it does to Supabase.
  * dataDir = undefined keeps everything in memory (tests).
  */
-export async function startLocalDb(port: number, dataDir?: string): Promise<LocalDb> {
+export async function startLocalDb(port: number, dataDir?: string, maxConnections = 1): Promise<LocalDb> {
   const db = await PGlite.create(dataDir)
-  const server = new PGLiteSocketServer({ db, port, host: '127.0.0.1' })
+  const server = new PGLiteSocketServer({ db, port, host: '127.0.0.1', maxConnections })
   await server.start()
   return {
     url: `postgres://postgres:postgres@127.0.0.1:${port}/postgres`,

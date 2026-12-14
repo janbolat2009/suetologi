@@ -7,7 +7,7 @@ import { apiErrorText } from '@/lib/client/api-error'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 
-export function RestoreForm({ locale, t }: { locale: 'kk' | 'ru'; t: Pick<Dictionary, 'restore' | 'errors'> }) {
+export function RestoreForm({ continueHref, t }: { continueHref: string; t: Pick<Dictionary, 'restore' | 'errors'> }) {
   const router = useRouter()
   const [code, setCode] = useState('')
   const [sending, setSending] = useState(false)
@@ -26,7 +26,7 @@ export function RestoreForm({ locale, t }: { locale: 'kk' | 'ru'; t: Pick<Dictio
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ code }),
           })
-          if (res.ok) return router.push(`/${locale}/conditions`)
+          if (res.ok) return router.push(continueHref)
           setError(apiErrorText(await res.json().catch(() => null), t.errors))
         } catch {
           setError(navigator.onLine ? t.errors.internal : t.errors.offline)

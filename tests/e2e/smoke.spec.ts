@@ -12,10 +12,12 @@ test('root redirects to a language and both languages render', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Қалу ма, кету ме')
 })
 
-test('language switch keeps the page and remembers the choice', async ({ page }) => {
+test('language switch keeps the page and remembers the choice', async ({ page, context }) => {
   await page.goto('/ru')
   await page.getByRole('link', { name: 'Қазақша' }).click()
   await expect(page).toHaveURL(/\/kk$/)
+  // The choice is saved by the page itself once it has loaded (AppShell); opening "/" in the same instant would race it.
+  await expect.poll(async () => (await context.cookies()).find((c) => c.name === 'NEXT_LOCALE')?.value).toBe('kk')
   await page.goto('/')
   await expect(page).toHaveURL(/\/kk$/)
 })

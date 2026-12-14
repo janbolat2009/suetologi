@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Dictionary } from '@/i18n/dictionaries'
+import { TIME_PREFERENCES, type TimePreference } from '@/lib/booking/time-preference'
 import { send, uuid } from '@/lib/client/send'
 import { haptic } from '@/lib/client/haptic'
 import { idbStore } from '@/lib/offline/queue'
@@ -15,17 +16,20 @@ const parentKey = (id: string) => `tandau:parent:${id}`
 export function BookForm({
   opportunityId,
   title,
+  canRequestTime,
   locale,
   t,
 }: {
   opportunityId: string
   title: string
+  canRequestTime: boolean
   locale: 'kk' | 'ru'
   t: Pick<Dictionary, 'opp' | 'errors' | 'offline'>
 }) {
   const router = useRouter()
   // One key per screen: a double tap or a retry on a slow network books only once.
   const [key] = useState(uuid)
+  const [timePreference, setTimePreference] = useState<TimePreference | ''>('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [queued, setQueued] = useState(false)
@@ -36,7 +40,7 @@ export function BookForm({
     setError(null)
     const f = new FormData(event.currentTarget)
     const nickname = String(f.get('nickname') ?? '').trim()
-    const body = { opportunityId, idempotencyKey: key, nickname: nickname || undefined, website: String(f.get('website') ?? '') || undefined }
+    const body = { opportunityId, idempotencyKey: key, nickname: nickname || undefined, timePreference: timePreference || undefined, website: String(f.get('website') ?? '') || undefined }
     const { data, error, network } = await send('/api/bookings', 'POST', body, t.errors)
     if (data?.bookingId) {
       if (data.parentPath) sessionStorage.setItem(parentKey(data.bookingId), location.origin + data.parentPath)
@@ -70,6 +74,22 @@ export function BookForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <TextField name="nickname" label={t.opp.nickname} hint={t.opp.nicknameHint} maxLength={24} autoComplete="off" />
+      {canRequestTime ? (
+        <div className="space-y-2">
+          <label htmlFor="time-preference" className="block font-semibold">{t.opp.timeChoice}</label>
+          <select
+            id="time-preference"
+            aria-describedby={timePreference ? "time-preference-hint" : undefined}
+            className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2"
+            value={timePreference}
+            onChange={(event) => setTimePreference(event.target.value as TimePreference | '')}
+          >
+            <option value="">{t.opp.originalTime}</option>
+            {TIME_PREFERENCES.map((value) => <option value={value} key={value}>{t.opp.timePreference[value]}</option>)}
+          </select>
+          {timePreference ? <p id="time-preference-hint" className="text-sm text-muted">{t.opp.timeHint}</p> : null}
+        </div>
+      ) : null}
       {/* Honeypot: hidden from people and screen readers, bots fill it. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -79,7 +99,7 @@ export function BookForm({
       </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <Button type="submit" size="lg" loading={busy} className="w-full sm:w-auto">
-        {t.opp.book}
+        {timePreference ? t.opp.requestTime : t.opp.book}
       </Button>
     </form>
   )

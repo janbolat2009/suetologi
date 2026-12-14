@@ -51,7 +51,7 @@ export default async function HomePage() {
           <Suspense fallback={<Skeleton className="h-16 w-full" />}>
             <OpenCounter dict={dict} locale={locale} placeId={PLACE_ID} />
           </Suspense>
-          <Link href={`/${locale}/opportunities`} className="text-sm font-semibold underline underline-offset-4 sm:col-span-2">
+          <Link href={`/${locale}/opportunities`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 sm:col-span-2">
             {dict.opps.all}
           </Link>
         </div>

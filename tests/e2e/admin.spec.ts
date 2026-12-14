@@ -31,3 +31,15 @@ test('home shows checked numbers, each with a source link', async ({ page }) => 
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
+
+test('the login hint links to a README section that exists and holds the jury password', async ({ page }) => {
+  await page.goto('/ru/admin')
+  const link = page.getByRole('link', { name: '«Путь жюри» в README' })
+  const href = decodeURIComponent((await link.getAttribute('href'))!)
+  expect(href).toMatch(/#путь-жюри$/)
+  const { readFileSync } = await import('node:fs')
+  const readme = readFileSync('README.md', 'utf8')
+  const section = readme.split(/^### Путь жюри$/m)[1]!
+  expect(section).toContain('/ru/admin')
+  expect(section.split(/^#{1,3} /m)[0]).toContain('tandau-jury-2026')
+})
