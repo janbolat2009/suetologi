@@ -127,7 +127,7 @@ export function ConditionsForm({
           )
         })}
       </ul>
-      <div className="sticky bottom-3 space-y-3 rounded-card bg-bg/95 py-2 backdrop-blur">
+      <div className="glass sticky bottom-3 space-y-3 rounded-card py-2">
         <p className="text-sm font-semibold text-muted" aria-live="polite">
           {fill(t.conditions.selected, { n: chosen.size, total: CONDITION_IDS.length })}
         </p>

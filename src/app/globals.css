@@ -133,6 +133,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The sticky header must never cover a focused field or an anchor target. */
+  scroll-padding-top: 4.5rem;
 }
 
 body {
@@ -246,6 +248,57 @@ body {
 .pass-tear::after {
   right: -31px;
   clip-path: inset(0 50% 0 0);
+}
+
+/*
+  Liquid glass. Two layers only: the sticky header and the sticky action bar of the conditions
+  form. Never on list items: a blur over a long scrolling list is the most expensive thing to ask
+  of a cheap Android GPU. Opaque paper is the fallback: no backdrop-filter support, Lite mode,
+  reduced transparency.
+*/
+.glass {
+  background: var(--bg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+html[data-lite] .glass {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The header's hairline fades in once the page scrolls under it (scroll-driven, no JS). */
+.glass-bar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px solid var(--line);
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes edge-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .glass-bar::after {
+    animation: edge-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 48px;
+  }
 }
 
 /* A path drawn through numbered steps instead of a stack of identical cards. */
