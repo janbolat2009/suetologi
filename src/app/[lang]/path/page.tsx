@@ -10,7 +10,7 @@ import { bookable, matchConditions } from '@/lib/match/match'
 import { LinkButton } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { NeedSession } from '@/components/features/NeedSession'
-import { PathCard } from '@/components/features/PathCard'
+import { PathCard, PathPair } from '@/components/features/PathCard'
 import { ShareImage } from '@/components/features/ShareImage'
 
 export async function generateMetadata() {
@@ -55,7 +55,7 @@ async function Paths({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionary }
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <PathPair>
         <PathCard tone="stay" title={p.stay.title} cta={{ href: today[0] ? `/${locale}/o/${today[0].opportunityId}` : `/${locale}/opportunities`, label: p.stay.step }}>
           <p className="text-lg font-semibold" data-testid="path-coverage">
             {fill(p.stay.coverage, { have: coverage.have, total: coverage.total })}
@@ -85,7 +85,7 @@ async function Paths({ locale, dict }: { locale: 'kk' | 'ru'; dict: Dictionary }
             ))}
           </ul>
         </PathCard>
-      </div>
+      </PathPair>
       <ShareImage
         have={coverage.have}
         total={coverage.total}

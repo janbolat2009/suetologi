@@ -81,6 +81,10 @@ test('two paths have equal weight and fit 360px in Kazakh', async ({ page }) => 
   const go = await page.getByTestId('path-cta-go').boundingBox()
   expect(stay!.width).toBeCloseTo(go!.width, 0)
   expect(stay!.height).toBeCloseTo(go!.height, 0)
+  // Stacked on a phone, the two cards are still the same height.
+  const stayCard = await page.locator('[data-path="stay"]').boundingBox()
+  const goCard = await page.locator('[data-path="go"]').boundingBox()
+  expect(stayCard!.height).toBeCloseTo(goCard!.height, 0)
   await expect(page.getByTestId('share-image')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })

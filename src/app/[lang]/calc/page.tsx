@@ -12,6 +12,7 @@ import { DataBadge } from '@/components/ui/DataBadge'
 import { Notice } from '@/components/ui/Notice'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/components/ui/cn'
+import { PathCard, PathPair } from '@/components/features/PathCard'
 
 type Query = Promise<Record<string, string | string[] | undefined>>
 type Away = (typeof COMPARISON_PLACES)[number]
@@ -58,10 +59,10 @@ async function Calc({ query, locale, dict }: { query: Query; locale: 'kk' | 'ru'
     <div className="space-y-8">
       <CalcForm dict={dict} locale={locale} away={away} industry={industry} family={family} />
       <Notice>{c.notAdvice}</Notice>
-      <div className="grid gap-4 sm:grid-cols-2" data-testid="calc-result">
-        <SideCard tone="stay" title={c.stayTitle} side={result.home} data={home} dict={dict} />
-        <SideCard tone="go" title={c.goTitle[away]} side={result.away} data={there} dict={dict} />
-      </div>
+      <PathPair testId="calc-result">
+        <SideCard tone="stay" title={c.stayTitle} side={result.home} data={home} dict={dict} reserveBadge={result.home.hasDemo || result.away.hasDemo} />
+        <SideCard tone="go" title={c.goTitle[away]} side={result.away} data={there} dict={dict} reserveBadge={result.home.hasDemo || result.away.hasDemo} />
+      </PathPair>
       <p className="text-sm text-muted">{c.medianHint}</p>
 
       <section aria-labelledby="assumptions" className="space-y-3">
@@ -146,13 +147,11 @@ function moneyFormat(dict: Dictionary) {
     r === null ? dict.calc.noData : r.min === r.max ? fill(dict.calc.moneyOne, { amount: nf.format(r.min) }) : fill(dict.calc.money, { min: nf.format(r.min), max: nf.format(r.max) })
 }
 
-function SideCard({ tone, title, side, data, dict }: { tone: 'stay' | 'go'; title: string; side: Side; data: PlaceCalcData; dict: Dictionary }) {
+function SideCard({ tone, title, side, data, dict, reserveBadge }: { tone: 'stay' | 'go'; title: string; side: Side; data: PlaceCalcData; dict: Dictionary; reserveBadge: boolean }) {
   const c = dict.calc
   const money = moneyFormat(dict)
   return (
-    <section className={cn('flex flex-col gap-4 rounded-3xl p-5', tone === 'stay' ? 'bg-stay-soft' : 'bg-go-soft')} data-path={tone}>
-      <h2 className={cn('font-display text-2xl font-bold leading-tight', tone === 'stay' ? 'text-stay' : 'text-go')}>{title}</h2>
-      {side.hasDemo ? <DataBadge dict={dict} isDemo /> : null}
+    <PathCard tone={tone} title={title} badge={{ reserve: reserveBadge, node: side.hasDemo ? <DataBadge dict={dict} isDemo /> : null }}>
       <dl className="space-y-3">
         <Row label={c.rows.median} value={money(side.income)} />
         <Row label={c.rows.start} value={side.start ? money(side.start) : c.noStart} muted={!side.start} />
@@ -164,7 +163,7 @@ function SideCard({ tone, title, side, data, dict }: { tone: 'stay' | 'go'; titl
       </dl>
       {side.leftoverBasis ? <p className="text-sm text-muted">{side.leftoverBasis === 'start' ? c.basisStart : c.basisMedian}</p> : null}
       {side.leftover && side.leftover.min < 0 ? <p className="text-sm">{c.negative}</p> : null}
-    </section>
+    </PathCard>
   )
 }
 
