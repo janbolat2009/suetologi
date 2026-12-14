@@ -68,6 +68,8 @@ confirmed ──no_show──▶ no_show
 | Доступ | `org_access_tokens`, `telegram_links`, `telegram_updates`, `rate_limits`, `audit_log` | Только хэши токенов; IP — HMAC с солью. |
 | Исследование | `interviews`, `hypotheses`, `usability_sessions`, `usability_results`, `sus_responses`, `survey_responses`, `metric_events` | Без имён и контактов, это проверяет схема и тест `session-pii`. |
 
+**Резерв, в продукте пока не используется** (заложено в первой миграции 12.12, удалять перед сдачей не стали, чтобы не менять базу Production в последний час): таблица `metric_events` и колонка `student_sessions.tracking_consent` — под добровольную анонимную аналитику, которую не включили; `bookings.answer_text` — ответ школьника на микрозадачу (кабинет умеет его показать, но форма ответа не сделана); `career_steps.vacancies` — число вакансий на ступени лестницы, данных нет. Наставники (`mentors`) вносятся только вручную в базу, формы в админке нет.
+
 Миграции:
 
 | Файл | Что добавляет |
