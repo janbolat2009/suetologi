@@ -251,10 +251,10 @@ body {
 }
 
 /*
-  Liquid glass. Two layers only: the sticky header and the sticky action bar of the conditions
-  form. Never on list items: a blur over a long scrolling list is the most expensive thing to ask
-  of a cheap Android GPU. Opaque paper is the fallback: no backdrop-filter support, Lite mode,
-  reduced transparency.
+  Liquid glass. One blurred layer per screen: the sticky header. Bottom action bars stay opaque
+  paper, so the header is never blurred together with another layer. Never on list items: a blur
+  over a long scrolling list is the most expensive thing to ask of a cheap Android GPU. Opaque
+  paper is the fallback: no backdrop-filter support, Lite mode, reduced transparency.
 */
 .glass {
   background: var(--bg);

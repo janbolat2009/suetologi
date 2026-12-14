@@ -14,10 +14,10 @@ function setup(opts: { vibrate?: boolean; reduced?: boolean; throws?: boolean })
 afterEach(() => vi.unstubAllGlobals())
 
 describe('haptic', () => {
-  it('vibrates 10 ms when supported and motion is allowed', () => {
+  it('vibrates 8 ms when supported and motion is allowed', () => {
     const vibrate = setup({})
     expect(haptic()).toBe(true)
-    expect(vibrate).toHaveBeenCalledWith(10)
+    expect(vibrate).toHaveBeenCalledWith(8)
   })
 
   it('stays silent under prefers-reduced-motion', () => {
