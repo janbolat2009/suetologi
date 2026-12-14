@@ -32,14 +32,26 @@
   --shadow-card: 0 1px 2px rgb(27 26 43 / 0.06), 0 8px 24px -12px rgb(27 26 43 / 0.18);
   --shadow-lift: 0 2px 4px rgb(27 26 43 / 0.08), 0 18px 40px -16px rgb(27 26 43 / 0.28);
 
-  /* Motion: one curve for entering, one spring for press release. */
+  /*
+    Motion system. Only transform and opacity are animated (cheap on a weak Android GPU).
+    Durations: press (finger down), fast (small state change), base (page swap), enter (block appears),
+    release (spring back after press). Distances: how far a block travels when it appears or a page slides.
+  */
   --dur-press: 90ms;
   --dur-fast: 160ms;
   --dur-base: 220ms;
-  --dur-enter: 520ms;
+  --dur-enter: 480ms;
+  --dur-release: 420ms;
+  --stagger: 45ms;
+  --rise-distance: 10px;
+  --slide-distance: 24px;
+  --press-scale: 0.97;
+  --press-scale-wide: 0.985;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Spring-like overshoot curve; falls back to --ease-out where linear() is unsupported. */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Spring-like curves; both fall back to --ease-out where linear() is unsupported. */
   --ease-spring: var(--ease-out);
+  --ease-spring-soft: var(--ease-out);
 
   color-scheme: light dark;
 }
@@ -50,6 +62,11 @@
       0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
       1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%,
       1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1
+    );
+    /* Critically damped: settles without visible overshoot, for blocks entering the screen. */
+    --ease-spring-soft: linear(
+      0, 0.013 0.6%, 0.05 1.2%, 0.2 2.6%, 0.43 4.6%, 0.63 6.7%, 0.78 8.9%, 0.88 11.2%,
+      0.94 13.8%, 0.97 16.6%, 0.99 21%, 1
     );
   }
 }
@@ -110,6 +127,7 @@
   --shadow-lift: var(--shadow-lift);
   --ease-out: var(--ease-out);
   --ease-spring: var(--ease-spring);
+  --ease-spring-soft: var(--ease-spring-soft);
 }
 
 html {
@@ -159,21 +177,29 @@ body {
   line-height: 1.3;
 }
 
-/* Press feedback: only transform, spring back on release. */
+/*
+  Press feedback: the element shrinks the moment the finger lands and springs back on release.
+  Wide surfaces (list rows, full-width buttons) shrink less, so the edge moves about the same few pixels.
+*/
 .pressable {
-  transition: transform 420ms var(--ease-spring), box-shadow var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-release) var(--ease-spring);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(var(--press-scale));
   transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+.pressable:is(.block, .w-full):active {
+  transform: scale(var(--press-scale-wide));
 }
 
-/* Staggered appearance for lists: set --i on each item. */
+/* Blocks appear in reading order: set --i on each item (0, 1, 2…). */
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(var(--rise-distance));
   }
   to {
     opacity: 1;
@@ -181,8 +207,8 @@ body {
   }
 }
 .rise-in {
-  animation: rise-in var(--dur-enter) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+  animation: rise-in var(--dur-enter) var(--ease-spring-soft) both;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
 }
 
 /*
@@ -242,8 +268,8 @@ body {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-display);
   font-weight: 700;
 }
@@ -256,18 +282,18 @@ body {
   border-left: 2px dashed var(--line);
 }
 
-@keyframes shimmer {
+/* Skeleton: a calm opacity pulse (no background-position animation, which repaints every frame). */
+@keyframes pulse-soft {
   from {
-    background-position: -200% 0;
+    opacity: 1;
   }
   to {
-    background-position: 200% 0;
+    opacity: 0.55;
   }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+  background: var(--surface-2);
+  animation: pulse-soft 900ms var(--ease-in-out) infinite alternate;
 }
 
 /* Lite mode (slow network / weak device) and reduced motion: keep it calm and cheap. */
@@ -279,6 +305,14 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+  .pressable:active {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 html[data-lite] *,
